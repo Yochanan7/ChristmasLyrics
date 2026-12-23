@@ -1,0 +1,793 @@
+/* =========================================================
+   Anugraha Choir — Christmas Songbook
+   Optimized for Redmi Pad Pro (12.1", 16:10, 2560x1600)
+   ========================================================= */
+
+:root {
+  --bg: #0f141c;
+  --bg-elevated: #171f2b;
+  --bg-card: #1c2635;
+  --bg-hover: #243145;
+  --border: #2c3a4f;
+  --text: #f3f6fb;
+  --text-muted: #9aa8bc;
+  --chord: #fbbf24;
+  --chord-bg: rgba(251, 191, 36, 0.14);
+  --chord-border: rgba(251, 191, 36, 0.45);
+  --accent: #10b981;
+  --accent-hover: #059669;
+  --accent-text: #062118;
+  --danger: #ef4444;
+  --section-tag: #60a5fa;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  --lyric-size: 22px;
+  --chord-size: 18px;
+}
+
+[data-theme="light"] {
+  --bg: #faf8f4;
+  --bg-elevated: #ffffff;
+  --bg-card: #ffffff;
+  --bg-hover: #f2efe9;
+  --border: #dfd9ce;
+  --text: #1c1917;
+  --text-muted: #676058;
+  --chord: #b45309;
+  --chord-bg: rgba(217, 119, 6, 0.12);
+  --chord-border: rgba(180, 83, 9, 0.4);
+  --accent: #0f766e;
+  --accent-hover: #115e59;
+  --accent-text: #ffffff;
+  --danger: #dc2626;
+  --section-tag: #1d4ed8;
+  --shadow: 0 10px 28px rgba(28, 25, 23, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  line-height: 1.4;
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.screen {
+  display: none;
+  min-height: 100vh;
+}
+
+.screen.active {
+  display: flex;
+  flex-direction: column;
+}
+
+/* =========================================================
+   SCREEN 1: HOME (Single main "Lyrics" button)
+   ========================================================= */
+
+#home-screen {
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.12), transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(251, 191, 36, 0.12), transparent 45%),
+    var(--bg);
+}
+
+.home-card {
+  width: 100%;
+  max-width: 560px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  padding: 52px 40px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.home-badge {
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: var(--chord-bg);
+  color: var(--chord);
+  border: 1px solid var(--chord-border);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+
+.star-icon {
+  font-size: 46px;
+  color: var(--chord);
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.home-title {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.home-subtitle {
+  margin: 10px 0 36px;
+  font-size: 18px;
+  color: var(--text-muted);
+}
+
+.primary-hero-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 340px;
+  height: 76px;
+  border: none;
+  border-radius: 20px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 26px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(16, 185, 129, 0.28);
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.primary-hero-btn:hover {
+  background: var(--accent-hover);
+}
+
+.primary-hero-btn:active {
+  transform: scale(0.98);
+}
+
+.btn-icon {
+  font-size: 28px;
+}
+
+.home-footer-actions {
+  margin-top: 28px;
+}
+
+/* =========================================================
+   TOP BAR & SHARED CONTROLS
+   ========================================================= */
+
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 24px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+}
+
+.top-bar-left,
+.top-bar-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.bar-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.icon-btn,
+.ghost-btn,
+.accent-btn,
+.danger-btn,
+.ctrl-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+}
+
+.icon-btn:hover,
+.ghost-btn:hover,
+.ctrl-btn:hover {
+  background: var(--bg-hover);
+}
+
+.icon-btn:active,
+.ghost-btn:active,
+.accent-btn:active,
+.ctrl-btn:active {
+  transform: scale(0.97);
+}
+
+.accent-btn {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: transparent;
+}
+
+.accent-btn:hover {
+  background: var(--accent-hover);
+}
+
+.accent-btn[aria-pressed="false"] {
+  background: var(--bg-card);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.danger-btn {
+  background: rgba(239, 68, 68, 0.14);
+  color: var(--danger);
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+.danger-btn:hover {
+  background: rgba(239, 68, 68, 0.24);
+}
+
+.search-input {
+  min-height: 44px;
+  width: 240px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 15px;
+  outline: none;
+}
+
+.search-input:focus {
+  border-color: var(--accent);
+}
+
+/* =========================================================
+   SCREEN 2: CHRISTMAS SONG LIST
+   ========================================================= */
+
+.list-container {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.song-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.song-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px;
+  border-radius: 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.song-card:hover {
+  background: var(--bg-hover);
+  border-color: var(--accent);
+}
+
+.song-card:active {
+  transform: scale(0.99);
+}
+
+.song-card-info {
+  min-width: 0;
+}
+
+.song-card-num {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+
+.song-card-title {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.song-card-meta {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.song-card-key {
+  padding: 2px 10px;
+  border-radius: 8px;
+  background: var(--chord-bg);
+  color: var(--chord);
+  font-weight: 700;
+}
+
+.song-lyrics-btn {
+  flex-shrink: 0;
+  min-height: 48px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 14px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.song-lyrics-btn:hover {
+  background: var(--accent-hover);
+}
+
+.empty-msg {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 18px;
+  margin-top: 48px;
+}
+
+/* =========================================================
+   SCREEN 3: LYRICS & EDITABLE CHORDS
+   ========================================================= */
+
+.song-heading-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.key-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: var(--chord-bg);
+  border: 1px solid var(--chord-border);
+  color: var(--chord);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.key-pill input {
+  width: 56px;
+  border: none;
+  background: transparent;
+  color: var(--chord);
+  font-size: 15px;
+  font-weight: 800;
+  outline: none;
+}
+
+.control-group {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--bg-card);
+}
+
+.control-group .ctrl-btn {
+  border: none;
+  border-radius: 0;
+  min-width: 44px;
+  padding: 0 12px;
+}
+
+.control-group .ctrl-label {
+  padding: 0 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.save-status {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 0 6px;
+}
+
+.edit-helper-bar {
+  position: sticky;
+  top: 73px;
+  z-index: 25;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 24px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+}
+
+.helper-hint {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.helper-hint strong {
+  color: var(--text);
+}
+
+.quick-symbols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sym-btn {
+  min-width: 42px;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--chord-border);
+  background: var(--chord-bg);
+  color: var(--chord);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sym-btn:active {
+  transform: scale(0.95);
+}
+
+.sym-btn.danger {
+  border-color: rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.14);
+  color: var(--danger);
+}
+
+/* Lyrics sheet layout */
+.lyrics-sheet {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 32px 120px;
+}
+
+.lyrics-sheet.cols-2 {
+  column-count: 2;
+  column-gap: 44px;
+}
+
+.lyrics-sheet.cols-1 {
+  max-width: 900px;
+  column-count: 1;
+}
+
+.stanza-block {
+  break-inside: avoid;
+  page-break-inside: avoid;
+  margin-bottom: 28px;
+}
+
+.section-heading {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 3px 12px;
+  border-radius: 8px;
+  background: rgba(96, 165, 250, 0.14);
+  color: var(--section-tag);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lyric-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  row-gap: 12px;
+  margin-bottom: 14px;
+}
+
+.word-slot {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-right: 0.36em;
+  min-width: 24px;
+}
+
+.word-slot.trailing-slot {
+  min-width: 34px;
+}
+
+.chord-cell {
+  min-height: calc(var(--chord-size) + 14px);
+  display: flex;
+  align-items: center;
+  margin-bottom: 2px;
+}
+
+.chord-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  min-height: calc(var(--chord-size) + 10px);
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: var(--chord-size);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--chord);
+  background: var(--chord-bg);
+  border: 1px solid var(--chord-border);
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.12s ease, transform 0.1s ease;
+}
+
+.chord-chip:hover {
+  background: rgba(251, 191, 36, 0.25);
+}
+
+.chord-chip.empty-slot {
+  background: transparent;
+  border: 1px dashed var(--border);
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0.55;
+  padding: 0 7px;
+}
+
+.chord-chip.empty-slot:hover {
+  opacity: 1;
+  border-color: var(--chord-border);
+  color: var(--chord);
+}
+
+/* Hide empty + slots when Edit Chords is OFF */
+.lyrics-sheet:not(.edit-mode) .chord-chip.empty-slot {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.chord-input {
+  width: 82px;
+  min-height: calc(var(--chord-size) + 10px);
+  padding: 2px 8px;
+  border-radius: 8px;
+  border: 2px solid var(--chord);
+  background: var(--bg-elevated);
+  color: var(--chord);
+  font-size: var(--chord-size);
+  font-weight: 800;
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.18);
+}
+
+.lyric-word {
+  font-size: var(--lyric-size);
+  font-weight: 500;
+  line-height: 1.25;
+  padding: 1px 0;
+}
+
+.lyrics-sheet.edit-mode .lyric-word {
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.lyrics-sheet.edit-mode .lyric-word:hover {
+  background: var(--bg-hover);
+}
+
+/* =========================================================
+   MODAL: ADD / EDIT SONG
+   ========================================================= */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 720px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 24px 26px;
+  box-shadow: var(--shadow);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-row {
+  display: flex;
+  gap: 14px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.form-field.grow {
+  flex: 1;
+}
+
+.form-field.small {
+  width: 130px;
+}
+
+.form-field input,
+.form-field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+  outline: none;
+}
+
+.form-field textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.form-field input:focus,
+.form-field textarea:focus {
+  border-color: var(--accent);
+}
+
+.modal-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.modal-actions-right {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* =========================================================
+   RESPONSIVE FOR REDMI PAD PRO (PORTRAIT & SMALLER SCREENS)
+   ========================================================= */
+
+@media (max-width: 900px) {
+  .song-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lyrics-sheet.cols-2 {
+    column-count: 1;
+  }
+
+  .search-input {
+    width: 180px;
+  }
+
+  .edit-helper-bar {
+    top: 0;
+    position: static;
+  }
+}
+
+@media (max-width: 600px) {
+  .home-card {
+    padding: 36px 24px;
+  }
+
+  .home-title {
+    font-size: 32px;
+  }
+
+  .top-bar {
+    padding: 12px 14px;
+  }
+
+  .lyrics-sheet {
+    padding: 20px 16px 100px;
+  }
+
+  .form-row {
+    flex-direction: column;
+  }
+
+  .form-field.small {
+    width: 100%;
+  }
+}

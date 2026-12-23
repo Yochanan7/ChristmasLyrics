@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Anugraha Choir — Christmas Lyrics & Chords</title>
+  <style>
+/* =========================================================
+   Anugraha Choir — Christmas Songbook
+   Optimized for Redmi Pad Pro (12.1", 16:10, 2560x1600)
+   ========================================================= */
+
+:root {
+  --bg: #0f141c;
+  --bg-elevated: #171f2b;
+  --bg-card: #1c2635;
+  --bg-hover: #243145;
+  --border: #2c3a4f;
+  --text: #f3f6fb;
+  --text-muted: #9aa8bc;
+  --chord: #fbbf24;
+  --chord-bg: rgba(251, 191, 36, 0.14);
+  --chord-border: rgba(251, 191, 36, 0.45);
+  --accent: #10b981;
+  --accent-hover: #059669;
+  --accent-text: #062118;
+  --danger: #ef4444;
+  --section-tag: #60a5fa;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  --lyric-size: 22px;
+  --chord-size: 18px;
+}
+
+[data-theme="light"] {
+  --bg: #faf8f4;
+  --bg-elevated: #ffffff;
+  --bg-card: #ffffff;
+  --bg-hover: #f2efe9;
+  --border: #dfd9ce;
+  --text: #1c1917;
+  --text-muted: #676058;
+  --chord: #b45309;
+  --chord-bg: rgba(217, 119, 6, 0.12);
+  --chord-border: rgba(180, 83, 9, 0.4);
+  --accent: #0f766e;
+  --accent-hover: #115e59;
+  --accent-text: #ffffff;
+  --danger: #dc2626;
+  --section-tag: #1d4ed8;
+  --shadow: 0 10px 28px rgba(28, 25, 23, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  line-height: 1.4;
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.screen {
+  display: none;
+  min-height: 100vh;
+}
+
+.screen.active {
+  display: flex;
+  flex-direction: column;
+}
+
+/* =========================================================
+   SCREEN 1: HOME (Single main "Lyrics" button)
+   ========================================================= */
+
+#home-screen {
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.12), transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(251, 191, 36, 0.12), transparent 45%),
+    var(--bg);
+}
+
+.home-card {
+  width: 100%;
+  max-width: 560px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  padding: 52px 40px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.home-badge {
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: var(--chord-bg);
+  color: var(--chord);
+  border: 1px solid var(--chord-border);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+
+.star-icon {
+  font-size: 46px;
+  color: var(--chord);
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.home-title {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.home-subtitle {
+  margin: 10px 0 36px;
+  font-size: 18px;
+  color: var(--text-muted);
+}
+
+.primary-hero-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 340px;
+  height: 76px;
+  border: none;
+  border-radius: 20px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 26px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(16, 185, 129, 0.28);
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.primary-hero-btn:hover {
+  background: var(--accent-hover);
+}
+
+.primary-hero-btn:active {
+  transform: scale(0.98);
+}
+
+.btn-icon {
+  font-size: 28px;
+}
+
+.home-footer-actions {
+  margin-top: 28px;
+}
+
+/* =========================================================
+   TOP BAR & SHARED CONTROLS
+   ========================================================= */
+
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 24px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+}
+
+.top-bar-left,
+.top-bar-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.bar-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.icon-btn,
+.ghost-btn,
+.accent-btn,
+.danger-btn,
+.ctrl-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+}
+
+.icon-btn:hover,
+.ghost-btn:hover,
+.ctrl-btn:hover {
+  background: var(--bg-hover);
+}
+
+.icon-btn:active,
+.ghost-btn:active,
+.accent-btn:active,
+.ctrl-btn:active {
+  transform: scale(0.97);
+}
+
+.accent-btn {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: transparent;
+}
+
+.accent-btn:hover {
+  background: var(--accent-hover);
+}
+
+.accent-btn[aria-pressed="false"] {
+  background: var(--bg-card);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.danger-btn {
+  background: rgba(239, 68, 68, 0.14);
+  color: var(--danger);
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+.danger-btn:hover {
+  background: rgba(239, 68, 68, 0.24);
+}
+
+.search-input {
+  min-height: 44px;
+  width: 240px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 15px;
+  outline: none;
+}
+
+.search-input:focus {
+  border-color: var(--accent);
+}
+
+/* =========================================================
+   SCREEN 2: CHRISTMAS SONG LIST
+   ========================================================= */
+
+.list-container {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.song-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.song-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px;
+  border-radius: 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.song-card:hover {
+  background: var(--bg-hover);
+  border-color: var(--accent);
+}
+
+.song-card:active {
+  transform: scale(0.99);
+}
+
+.song-card-info {
+  min-width: 0;
+}
+
+.song-card-num {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+
+.song-card-title {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.song-card-meta {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.song-card-key {
+  padding: 2px 10px;
+  border-radius: 8px;
+  background: var(--chord-bg);
+  color: var(--chord);
+  font-weight: 700;
+}
+
+.song-lyrics-btn {
+  flex-shrink: 0;
+  min-height: 48px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 14px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.song-lyrics-btn:hover {
+  background: var(--accent-hover);
+}
+
+.empty-msg {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 18px;
+  margin-top: 48px;
+}
+
+/* =========================================================
+   SCREEN 3: LYRICS & EDITABLE CHORDS
+   ========================================================= */
+
+.song-heading-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.key-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: var(--chord-bg);
+  border: 1px solid var(--chord-border);
+  color: var(--chord);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.key-pill input {
+  width: 56px;
+  border: none;
+  background: transparent;
+  color: var(--chord);
+  font-size: 15px;
+  font-weight: 800;
+  outline: none;
+}
+
+.control-group {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--bg-card);
+}
+
+.control-group .ctrl-btn {
+  border: none;
+  border-radius: 0;
+  min-width: 44px;
+  padding: 0 12px;
+}
+
+.control-group .ctrl-label {
+  padding: 0 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.save-status {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 0 6px;
+}
+
+.edit-helper-bar {
+  position: sticky;
+  top: 73px;
+  z-index: 25;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 24px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+}
+
+.helper-hint {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.helper-hint strong {
+  color: var(--text);
+}
+
+.quick-symbols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sym-btn {
+  min-width: 42px;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--chord-border);
+  background: var(--chord-bg);
+  color: var(--chord);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sym-btn:active {
+  transform: scale(0.95);
+}
+
+.sym-btn.danger {
+  border-color: rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.14);
+  color: var(--danger);
+}
+
+/* Lyrics sheet layout */
+.lyrics-sheet {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 32px 120px;
+}
+
+.lyrics-sheet.cols-2 {
+  column-count: 2;
+  column-gap: 44px;
+}
+
+.lyrics-sheet.cols-1 {
+  max-width: 900px;
+  column-count: 1;
+}
+
+.stanza-block {
+  break-inside: avoid;
+  page-break-inside: avoid;
+  margin-bottom: 28px;
+}
+
+.section-heading {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 3px 12px;
+  border-radius: 8px;
+  background: rgba(96, 165, 250, 0.14);
+  color: var(--section-tag);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lyric-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  row-gap: 12px;
+  margin-bottom: 14px;
+}
+
+.word-slot {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-right: 0.36em;
+  min-width: 24px;
+}
+
+.word-slot.trailing-slot {
+  min-width: 34px;
+}
+
+.chord-cell {
+  min-height: calc(var(--chord-size) + 14px);
+  display: flex;
+  align-items: center;
+  margin-bottom: 2px;
+}
+
+.chord-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  min-height: calc(var(--chord-size) + 10px);
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: var(--chord-size);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--chord);
+  background: var(--chord-bg);
+  border: 1px solid var(--chord-border);
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.12s ease, transform 0.1s ease;
+}
+
+.chord-chip:hover {
+  background: rgba(251, 191, 36, 0.25);
+}
+
+.chord-chip.empty-slot {
+  background: transparent;
+  border: 1px dashed var(--border);
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0.55;
+  padding: 0 7px;
+}
+
+.chord-chip.empty-slot:hover {
+  opacity: 1;
+  border-color: var(--chord-border);
+  color: var(--chord);
+}
+
+/* Hide empty + slots when Edit Chords is OFF */
+.lyrics-sheet:not(.edit-mode) .chord-chip.empty-slot {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.chord-input {
+  width: 82px;
+  min-height: calc(var(--chord-size) + 10px);
+  padding: 2px 8px;
+  border-radius: 8px;
+  border: 2px solid var(--chord);
+  background: var(--bg-elevated);
+  color: var(--chord);
+  font-size: var(--chord-size);
+  font-weight: 800;
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.18);
+}
+
+.lyric-word {
+  font-size: var(--lyric-size);
+  font-weight: 500;
+  line-height: 1.25;
+  padding: 1px 0;
+}
+
+.lyrics-sheet.edit-mode .lyric-word {
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.lyrics-sheet.edit-mode .lyric-word:hover {
+  background: var(--bg-hover);
+}
+
+/* =========================================================
+   MODAL: ADD / EDIT SONG
+   ========================================================= */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 720px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 24px 26px;
+  box-shadow: var(--shadow);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-row {
+  display: flex;
+  gap: 14px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.form-field.grow {
+  flex: 1;
+}
+
+.form-field.small {
+  width: 130px;
+}
+
+.form-field input,
+.form-field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+  outline: none;
+}
+
+.form-field textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.form-field input:focus,
+.form-field textarea:focus {
+  border-color: var(--accent);
+}
+
+.modal-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.modal-actions-right {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* =========================================================
+   RESPONSIVE FOR REDMI PAD PRO (PORTRAIT & SMALLER SCREENS)
+   ========================================================= */
+
+@media (max-width: 900px) {
+  .song-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lyrics-sheet.cols-2 {
+    column-count: 1;
+  }
+
+  .search-input {
+    width: 180px;
+  }
+
+  .edit-helper-bar {
+    top: 0;
+    position: static;
+  }
+}
+
+@media (max-width: 600px) {
+  .home-card {
+    padding: 36px 24px;
+  }
+
+  .home-title {
+    font-size: 32px;
+  }
+
+  .top-bar {
+    padding: 12px 14px;
+  }
+
+  .lyrics-sheet {
+    padding: 20px 16px 100px;
+  }
+
+  .form-row {
+    flex-direction: column;
+  }
+
+  .form-field.small {
+    width: 100%;
+  }
+}
+
+</style>
+</head>
+<body>
+  <!-- SCREEN 1: HOME (Single main "Lyrics" button) -->
+  <main id="home-screen" class="screen active">
+    <div class="home-card">
+      <div class="home-badge">Anugraha Choir • Christmas</div>
+      <div class="star-icon" aria-hidden="true">✦</div>
+      <h1 class="home-title">Christmas Songbook</h1>
+      <p class="home-subtitle">Lyrics &amp; Editable Chords for Redmi Pad Pro</p>
+
+      <button id="open-lyrics-list-btn" class="primary-hero-btn" type="button">
+        <span class="btn-icon" aria-hidden="true">♪</span>
+        <span>Lyrics</span>
+      </button>
+
+      <div class="home-footer-actions">
+        <button id="home-theme-btn" class="ghost-btn" type="button">☀ Light Mode</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- SCREEN 2: CHRISTMAS SONG LIST -->
+  <section id="list-screen" class="screen" aria-label="Christmas Songs List">
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <button id="back-to-home-btn" class="icon-btn" type="button" title="Home">← Home</button>
+        <h2 class="bar-title">Christmas Songs</h2>
+      </div>
+      <div class="top-bar-right">
+        <input
+          id="song-search-input"
+          class="search-input"
+          type="search"
+          placeholder="Search songs..."
+          autocomplete="off"
+        />
+        <button id="add-song-btn" class="accent-btn" type="button">+ Add Song</button>
+        <button id="export-btn" class="ghost-btn" type="button" title="Backup chords & songs to JSON">Export</button>
+        <button id="import-btn" class="ghost-btn" type="button" title="Restore chords & songs from JSON">Import</button>
+        <input id="import-file-input" type="file" accept="application/json" hidden />
+        <button id="list-theme-btn" class="ghost-btn" type="button" title="Toggle Theme">☀</button>
+      </div>
+    </header>
+
+    <div class="list-container">
+      <div id="song-grid" class="song-grid"></div>
+      <p id="empty-search-msg" class="empty-msg hidden">No Christmas songs match your search.</p>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: LYRICS & EDITABLE CHORDS VIEW -->
+  <section id="song-screen" class="screen" aria-label="Song Lyrics and Chords">
+    <header class="top-bar song-top-bar">
+      <div class="top-bar-left">
+        <button id="back-to-list-btn" class="icon-btn" type="button">← Songs</button>
+        <div class="song-heading-wrap">
+          <h2 id="active-song-title" class="bar-title">Song Title</h2>
+          <label class="key-pill" title="Tap to edit song key">
+            <span>Key:</span>
+            <input
+              id="song-key-input"
+              type="text"
+              maxlength="10"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+            />
+          </label>
+        </div>
+      </div>
+
+      <div class="top-bar-right song-controls">
+        <span id="save-status" class="save-status" aria-live="polite">Saved</span>
+
+        <button id="toggle-edit-chords-btn" class="accent-btn" type="button" aria-pressed="true">
+          ✎ Edit Chords: ON
+        </button>
+
+        <div class="control-group" role="group" aria-label="Transpose">
+          <button id="transpose-down-btn" class="ctrl-btn" type="button" title="Transpose down 1 semitone">−1</button>
+          <span class="ctrl-label">Key</span>
+          <button id="transpose-up-btn" class="ctrl-btn" type="button" title="Transpose up 1 semitone">+1</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Font size">
+          <button id="font-down-btn" class="ctrl-btn" type="button" title="Smaller text">A−</button>
+          <button id="font-up-btn" class="ctrl-btn" type="button" title="Larger text">A+</button>
+        </div>
+
+        <button id="columns-toggle-btn" class="ghost-btn" type="button" title="Toggle 1 or 2 columns">2 Col</button>
+        <button id="edit-lyrics-btn" class="ghost-btn" type="button" title="Edit song lyrics or delete song">Edit Text</button>
+        <button id="song-theme-btn" class="ghost-btn" type="button" title="Toggle Theme">☀</button>
+      </div>
+    </header>
+
+    <!-- Helper bar shown when editing chords -->
+    <div id="edit-helper-bar" class="edit-helper-bar">
+      <div class="helper-hint">
+        Tap any chord or <strong>+</strong> slot above a word to type a chord with your keyboard.
+        Press <strong>Enter</strong> to save, <strong>Tab</strong> for next word.
+      </div>
+      <div class="quick-symbols" aria-label="Quick chord symbols">
+        <button class="sym-btn" type="button" data-sym="#">#</button>
+        <button class="sym-btn" type="button" data-sym="b">b</button>
+        <button class="sym-btn" type="button" data-sym="m">m</button>
+        <button class="sym-btn" type="button" data-sym="7">7</button>
+        <button class="sym-btn" type="button" data-sym="maj7">maj7</button>
+        <button class="sym-btn" type="button" data-sym="sus4">sus4</button>
+        <button class="sym-btn" type="button" data-sym="/">/</button>
+        <button id="clear-active-chord-btn" class="sym-btn danger" type="button">Clear</button>
+      </div>
+    </div>
+
+    <article id="lyrics-sheet" class="lyrics-sheet edit-mode cols-2"></article>
+  </section>
+
+  <!-- MODAL: ADD / EDIT SONG LYRICS -->
+  <div id="song-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-heading">Add Christmas Song</h3>
+        <button id="close-modal-btn" class="icon-btn" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <form id="song-form" class="modal-form">
+        <div class="form-row">
+          <label class="form-field grow">
+            <span>Song Title</span>
+            <input id="modal-title-input" type="text" required placeholder="e.g., Silent Night" />
+          </label>
+          <label class="form-field small">
+            <span>Key</span>
+            <input id="modal-key-input" type="text" maxlength="10" placeholder="e.g., G" />
+          </label>
+        </div>
+
+        <label class="form-field">
+          <span>Lyrics (use blank lines between verses; prefix section headings with <code>[Verse 1]</code> or <code>[Chorus]</code>)</span>
+          <textarea
+            id="modal-lyrics-input"
+            rows="12"
+            required
+            placeholder="[Verse 1]&#10;Silent night, holy night&#10;All is calm, all is bright..."
+          ></textarea>
+        </label>
+
+        <p class="modal-note">
+          Note: Existing chords on unchanged words are kept when editing lyrics. You can tap any word on the song sheet to type chords directly.
+        </p>
+
+        <div class="modal-actions">
+          <button id="delete-song-btn" class="danger-btn hidden" type="button">Delete Song</button>
+          <div class="modal-actions-right">
+            <button id="cancel-modal-btn" class="ghost-btn" type="button">Cancel</button>
+            <button id="save-song-btn" class="accent-btn" type="submit">Save Song</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+// Default Christmas Songs for Anugraha Choir
+// Chords are stored per line & word index so every chord is manually editable.
+
+window.DEFAULT_CHRISTMAS_SONGS = [
+  {
+    id: "silent-night",
+    title: "Silent Night",
+    key: "G",
+    lyrics: `[Verse 1]
+Silent night, holy night
+All is calm, all is bright
+Round yon virgin mother and child
+Holy infant so tender and mild
+Sleep in heavenly peace
+Sleep in heavenly peace
+
+[Verse 2]
+Silent night, holy night
+Shepherds quake at the sight
+Glories stream from heaven afar
+Heavenly hosts sing Alleluia
+Christ the Savior is born
+Christ the Savior is born
+
+[Verse 3]
+Silent night, holy night
+Son of God, love's pure light
+Radiant beams from Thy holy face
+With the dawn of redeeming grace
+Jesus Lord at Thy birth
+Jesus Lord at Thy birth`,
+    chords: {
+      "1:0": "G",
+      "2:0": "D",
+      "2:3": "G",
+      "3:0": "C",
+      "3:3": "G",
+      "4:0": "C",
+      "4:3": "G",
+      "5:0": "D",
+      "5:2": "G",
+      "6:0": "G",
+      "6:2": "D",
+      "6:3": "G"
+    }
+  },
+  {
+    id: "joy-to-the-world",
+    title: "Joy to the World",
+    key: "D",
+    lyrics: `[Verse 1]
+Joy to the world, the Lord is come
+Let earth receive her King
+Let every heart prepare Him room
+And heaven and nature sing
+And heaven and nature sing
+And heaven, and heaven and nature sing
+
+[Verse 2]
+Joy to the earth, the Savior reigns
+Let men their songs employ
+While fields and floods, rocks, hills and plains
+Repeat the sounding joy
+Repeat the sounding joy
+Repeat, repeat the sounding joy
+
+[Verse 3]
+He rules the world with truth and grace
+And makes the nations prove
+The glories of His righteousness
+And wonders of His love
+And wonders of His love
+And wonders, wonders of His love`,
+    chords: {
+      "1:0": "D",
+      "1:4": "A",
+      "1:7": "D",
+      "2:0": "G",
+      "2:2": "A",
+      "2:4": "D",
+      "3:0": "D",
+      "4:0": "D",
+      "5:0": "A",
+      "6:0": "D",
+      "6:3": "G",
+      "6:4": "A",
+      "6:5": "D"
+    }
+  },
+  {
+    id: "o-come-all-ye-faithful",
+    title: "O Come, All Ye Faithful",
+    key: "G",
+    lyrics: `[Verse 1]
+O come, all ye faithful, joyful and triumphant
+O come ye, O come ye to Bethlehem
+Come and behold Him, born the King of angels
+
+[Chorus]
+O come, let us adore Him
+O come, let us adore Him
+O come, let us adore Him
+Christ the Lord
+
+[Verse 2]
+Sing, choirs of angels, sing in exultation
+Sing, all ye citizens of heaven above
+Glory to God, all glory in the highest
+
+[Verse 3]
+Yea, Lord, we greet Thee, born this happy morning
+Jesus, to Thee be all glory given
+Word of the Father, now in flesh appearing`,
+    chords: {
+      "1:0": "G",
+      "1:4": "D",
+      "1:6": "G",
+      "1:7": "C",
+      "2:0": "G",
+      "2:4": "D",
+      "2:6": "A",
+      "2:7": "D",
+      "3:0": "G",
+      "3:4": "Em",
+      "3:6": "D",
+      "6:0": "G",
+      "7:0": "G",
+      "7:4": "D",
+      "8:0": "C",
+      "8:4": "G",
+      "9:0": "D",
+      "9:2": "G"
+    }
+  },
+  {
+    id: "hark-the-herald-angels-sing",
+    title: "Hark! The Herald Angels Sing",
+    key: "G",
+    lyrics: `[Verse 1]
+Hark! the herald angels sing
+Glory to the newborn King
+Peace on earth and mercy mild
+God and sinners reconciled
+Joyful, all ye nations rise
+Join the triumph of the skies
+With angelic host proclaim
+Christ is born in Bethlehem
+Hark! the herald angels sing
+Glory to the newborn King
+
+[Verse 2]
+Christ, by highest heaven adored
+Christ, the everlasting Lord
+Late in time behold Him come
+Offspring of a virgin's womb
+Veiled in flesh the Godhead see
+Hail the incarnate Deity
+Pleased as man with men to dwell
+Jesus, our Emmanuel
+Hark! the herald angels sing
+Glory to the newborn King`,
+    chords: {
+      "1:0": "G",
+      "1:3": "D",
+      "1:4": "G",
+      "2:0": "G",
+      "2:3": "C",
+      "2:4": "D",
+      "3:0": "G",
+      "3:3": "Em",
+      "4:0": "C",
+      "4:2": "D",
+      "4:3": "G",
+      "5:0": "G",
+      "5:3": "D",
+      "6:0": "G",
+      "6:4": "D",
+      "7:0": "C",
+      "7:3": "G",
+      "8:0": "D",
+      "8:4": "G",
+      "9:0": "C",
+      "9:3": "G",
+      "10:0": "D",
+      "10:4": "G"
+    }
+  },
+  {
+    id: "angels-we-have-heard-on-high",
+    title: "Angels We Have Heard on High",
+    key: "F",
+    lyrics: `[Verse 1]
+Angels we have heard on high
+Sweetly singing o'er the plains
+And the mountains in reply
+Echoing their joyous strains
+
+[Chorus]
+Gloria in excelsis Deo
+Gloria in excelsis Deo
+
+[Verse 2]
+Shepherds, why this jubilee?
+Why your joyous strains prolong?
+What the gladsome tidings be
+Which inspire your heavenly song?
+
+[Verse 3]
+Come to Bethlehem and see
+Him whose birth the angels sing
+Come, adore on bended knee
+Christ the Lord, the newborn King`,
+    chords: {
+      "1:0": "F",
+      "1:3": "C",
+      "1:5": "F",
+      "2:0": "F",
+      "2:2": "C",
+      "2:4": "F",
+      "3:0": "F",
+      "3:3": "C",
+      "3:4": "F",
+      "4:0": "F",
+      "4:2": "C",
+      "4:3": "F",
+      "7:0": "F",
+      "7:1": "Dm",
+      "7:2": "Gm",
+      "7:3": "C",
+      "8:0": "F",
+      "8:1": "Dm",
+      "8:2": "C",
+      "8:3": "F"
+    }
+  },
+  {
+    id: "o-holy-night",
+    title: "O Holy Night",
+    key: "C",
+    lyrics: `[Verse 1]
+O holy night, the stars are brightly shining
+It is the night of our dear Savior's birth
+Long lay the world in sin and error pining
+Till He appeared and the soul felt its worth
+A thrill of hope, the weary world rejoices
+For yonder breaks a new and glorious morn
+
+[Chorus]
+Fall on your knees
+O hear the angel voices
+O night divine
+O night when Christ was born
+O night divine
+O night, O night divine`,
+    chords: {
+      "1:0": "C",
+      "1:5": "F",
+      "1:7": "C",
+      "2:0": "C",
+      "2:5": "G",
+      "2:8": "C",
+      "3:0": "C",
+      "3:6": "F",
+      "3:8": "C",
+      "4:0": "Em",
+      "4:4": "Bm",
+      "4:7": "Em",
+      "5:0": "G",
+      "5:5": "C",
+      "6:0": "G",
+      "6:5": "C",
+      "9:0": "Am",
+      "10:0": "Em",
+      "11:0": "Dm",
+      "11:2": "Am",
+      "12:0": "C",
+      "12:3": "G",
+      "12:5": "C",
+      "13:0": "G",
+      "13:2": "C",
+      "14:0": "F",
+      "14:2": "G",
+      "14:4": "C"
+    }
+  },
+  {
+    id: "away-in-a-manger",
+    title: "Away in a Manger",
+    key: "G",
+    lyrics: `[Verse 1]
+Away in a manger, no crib for a bed
+The little Lord Jesus laid down His sweet head
+The stars in the bright sky looked down where He lay
+The little Lord Jesus asleep on the hay
+
+[Verse 2]
+The cattle are lowing, the baby awakes
+But little Lord Jesus, no crying He makes
+I love Thee, Lord Jesus, look down from the sky
+And stay by my cradle till morning is nigh
+
+[Verse 3]
+Be near me, Lord Jesus, I ask Thee to stay
+Close by me forever, and love me, I pray
+Bless all the dear children in Thy tender care
+And fit us for heaven, to live with Thee there`,
+    chords: {
+      "1:0": "G",
+      "1:5": "C",
+      "1:8": "G",
+      "2:0": "D",
+      "2:5": "G",
+      "3:0": "G",
+      "3:5": "C",
+      "3:9": "G",
+      "4:0": "D",
+      "4:5": "G"
+    }
+  },
+  {
+    id: "go-tell-it-on-the-mountain",
+    title: "Go Tell It on the Mountain",
+    key: "G",
+    lyrics: `[Chorus]
+Go tell it on the mountain
+Over the hills and everywhere
+Go tell it on the mountain
+That Jesus Christ is born
+
+[Verse 1]
+While shepherds kept their watching
+O'er silent flocks by night
+Behold throughout the heavens
+There shone a holy light
+
+[Verse 2]
+The shepherds feared and trembled
+When lo! above the earth
+Rang out the angel chorus
+That hailed our Savior's birth
+
+[Verse 3]
+Down in a lowly manger
+The humble Christ was born
+And God sent us salvation
+That blessed Christmas morn`,
+    chords: {
+      "1:0": "G",
+      "2:0": "D",
+      "2:4": "G",
+      "3:0": "G",
+      "3:4": "C",
+      "4:0": "G",
+      "4:2": "D",
+      "4:4": "G",
+      "7:0": "G",
+      "7:4": "C",
+      "8:0": "D",
+      "8:3": "G",
+      "9:0": "G",
+      "9:3": "C",
+      "10:0": "D",
+      "10:3": "G"
+    }
+  },
+  {
+    id: "we-wish-you-a-merry-christmas",
+    title: "We Wish You a Merry Christmas",
+    key: "G",
+    lyrics: `[Chorus]
+We wish you a Merry Christmas
+We wish you a Merry Christmas
+We wish you a Merry Christmas
+And a Happy New Year
+
+[Verse 1]
+Good tidings we bring
+To you and your kin
+Good tidings for Christmas
+And a Happy New Year
+
+[Chorus]
+We wish you a Merry Christmas
+We wish you a Merry Christmas
+We wish you a Merry Christmas
+And a Happy New Year`,
+    chords: {
+      "1:0": "G",
+      "1:4": "C",
+      "2:0": "A",
+      "2:4": "D",
+      "3:0": "B7",
+      "3:4": "Em",
+      "4:0": "C",
+      "4:2": "D",
+      "4:4": "G",
+      "7:0": "G",
+      "7:3": "D",
+      "8:0": "Em",
+      "8:4": "D",
+      "9:0": "G",
+      "9:3": "C",
+      "10:0": "D",
+      "10:4": "G"
+    }
+  },
+  {
+    id: "jingle-bells",
+    title: "Jingle Bells",
+    key: "G",
+    lyrics: `[Chorus]
+Jingle bells, jingle bells
+Jingle all the way
+Oh what fun it is to ride
+In a one-horse open sleigh, hey!
+Jingle bells, jingle bells
+Jingle all the way
+Oh what fun it is to ride
+In a one-horse open sleigh
+
+[Verse 1]
+Dashing through the snow
+In a one-horse open sleigh
+O'er the fields we go
+Laughing all the way
+Bells on bobtails ring
+Making spirits bright
+What fun it is to ride and sing
+A sleighing song tonight`,
+    chords: {
+      "1:0": "G",
+      "2:0": "G",
+      "3:0": "C",
+      "3:5": "G",
+      "4:0": "A7",
+      "4:4": "D7",
+      "5:0": "G",
+      "6:0": "G",
+      "7:0": "C",
+      "7:5": "G",
+      "8:0": "D7",
+      "8:4": "G"
+    }
+  }
+];
+
+</script>
+  <script>
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "anugraha_choir_christmas_songs_v1";
+  const PREFS_KEY = "anugraha_choir_prefs_v1";
+
+  // State
+  let songs = loadSongs();
+  let prefs = loadPrefs();
+  let activeSongId = null;
+  let editChordsMode = true;
+  let activeChordInput = null;
+  let modalEditingSongId = null;
+  let saveTimer = null;
+
+  // DOM references
+  const homeScreen = document.getElementById("home-screen");
+  const listScreen = document.getElementById("list-screen");
+  const songScreen = document.getElementById("song-screen");
+
+  const openLyricsListBtn = document.getElementById("open-lyrics-list-btn");
+  const backToHomeBtn = document.getElementById("back-to-home-btn");
+  const backToListBtn = document.getElementById("back-to-list-btn");
+
+  const songGrid = document.getElementById("song-grid");
+  const songSearchInput = document.getElementById("song-search-input");
+  const emptySearchMsg = document.getElementById("empty-search-msg");
+
+  const activeSongTitle = document.getElementById("active-song-title");
+  const songKeyInput = document.getElementById("song-key-input");
+  const saveStatus = document.getElementById("save-status");
+  const toggleEditChordsBtn = document.getElementById("toggle-edit-chords-btn");
+  const editHelperBar = document.getElementById("edit-helper-bar");
+  const lyricsSheet = document.getElementById("lyrics-sheet");
+
+  const transposeDownBtn = document.getElementById("transpose-down-btn");
+  const transposeUpBtn = document.getElementById("transpose-up-btn");
+  const fontDownBtn = document.getElementById("font-down-btn");
+  const fontUpBtn = document.getElementById("font-up-btn");
+  const columnsToggleBtn = document.getElementById("columns-toggle-btn");
+  const editLyricsBtn = document.getElementById("edit-lyrics-btn");
+  const clearActiveChordBtn = document.getElementById("clear-active-chord-btn");
+
+  const addSongBtn = document.getElementById("add-song-btn");
+  const exportBtn = document.getElementById("export-btn");
+  const importBtn = document.getElementById("import-btn");
+  const importFileInput = document.getElementById("import-file-input");
+
+  const themeBtns = [
+    document.getElementById("home-theme-btn"),
+    document.getElementById("list-theme-btn"),
+    document.getElementById("song-theme-btn")
+  ];
+
+  // Modal DOM
+  const songModal = document.getElementById("song-modal");
+  const modalHeading = document.getElementById("modal-heading");
+  const closeModalBtn = document.getElementById("close-modal-btn");
+  const cancelModalBtn = document.getElementById("cancel-modal-btn");
+  const deleteSongBtn = document.getElementById("delete-song-btn");
+  const songForm = document.getElementById("song-form");
+  const modalTitleInput = document.getElementById("modal-title-input");
+  const modalKeyInput = document.getElementById("modal-key-input");
+  const modalLyricsInput = document.getElementById("modal-lyrics-input");
+
+  // =========================================================
+  // PERSISTENCE
+  // =========================================================
+
+  function loadSongs() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed;
+        }
+      }
+    } catch (err) {
+      console.warn("Could not read saved songs, using defaults:", err);
+    }
+    return JSON.parse(JSON.stringify(window.DEFAULT_CHRISTMAS_SONGS || []));
+  }
+
+  function saveSongs(showFeedback = true) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(songs));
+      if (showFeedback) {
+        flashSaved();
+      }
+    } catch (err) {
+      console.error("Failed to save songs:", err);
+    }
+  }
+
+  function loadPrefs() {
+    const defaults = {
+      theme: "dark",
+      fontSize: 22,
+      columns: 2
+    };
+    try {
+      const raw = localStorage.getItem(PREFS_KEY);
+      if (raw) {
+        return Object.assign({}, defaults, JSON.parse(raw));
+      }
+    } catch (_) {}
+    return defaults;
+  }
+
+  function savePrefs() {
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    } catch (_) {}
+  }
+
+  function flashSaved() {
+    if (!saveStatus) return;
+    saveStatus.textContent = "Saved ✓";
+    saveStatus.style.opacity = "1";
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      saveStatus.textContent = "Saved";
+    }, 1500);
+  }
+
+  // =========================================================
+  // THEME & VIEW PREFERENCES
+  // =========================================================
+
+  function applyPrefs() {
+    document.documentElement.setAttribute("data-theme", prefs.theme);
+    const isDark = prefs.theme === "dark";
+    themeBtns.forEach((btn, idx) => {
+      if (!btn) return;
+      if (idx === 0) {
+        btn.textContent = isDark ? "☀ Light Mode" : "☾ Dark Mode";
+      } else {
+        btn.textContent = isDark ? "☀" : "☾";
+      }
+    });
+
+    const lyricSize = Math.max(15, Math.min(36, prefs.fontSize));
+    const chordSize = Math.max(13, Math.round(lyricSize * 0.82));
+    document.documentElement.style.setProperty("--lyric-size", `${lyricSize}px`);
+    document.documentElement.style.setProperty("--chord-size", `${chordSize}px`);
+
+    lyricsSheet.classList.toggle("cols-2", prefs.columns === 2);
+    lyricsSheet.classList.toggle("cols-1", prefs.columns === 1);
+    columnsToggleBtn.textContent = prefs.columns === 2 ? "2 Col" : "1 Col";
+  }
+
+  function toggleTheme() {
+    prefs.theme = prefs.theme === "dark" ? "light" : "dark";
+    savePrefs();
+    applyPrefs();
+  }
+
+  // =========================================================
+  // NAVIGATION
+  // =========================================================
+
+  function showScreen(screenEl) {
+    [homeScreen, listScreen, songScreen].forEach((s) => s.classList.remove("active"));
+    screenEl.classList.add("active");
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function openSongList() {
+    renderSongList(songSearchInput.value);
+    showScreen(listScreen);
+  }
+
+  function openSong(songId) {
+    const song = songs.find((s) => s.id === songId);
+    if (!song) return;
+    activeSongId = songId;
+    activeChordInput = null;
+    activeSongTitle.textContent = song.title;
+    songKeyInput.value = song.key || "";
+    updateEditModeUI();
+    renderLyricsSheet(song);
+    showScreen(songScreen);
+  }
+
+  // =========================================================
+  // RENDER: CHRISTMAS SONG LIST
+  // =========================================================
+
+  function renderSongList(filterText = "") {
+    const query = filterText.trim().toLowerCase();
+    const filtered = songs.filter((s) => s.title.toLowerCase().includes(query));
+
+    songGrid.innerHTML = "";
+    emptySearchMsg.classList.toggle("hidden", filtered.length > 0);
+
+    filtered.forEach((song, index) => {
+      const chordCount = Object.keys(song.chords || {}).filter((k) => song.chords[k]).length;
+
+      const card = document.createElement("div");
+      card.className = "song-card";
+      card.setAttribute("role", "button");
+      card.setAttribute("tabindex", "0");
+
+      card.innerHTML = `
+        <div class="song-card-info">
+          <div class="song-card-num">Song ${index + 1}</div>
+          <h3 class="song-card-title"></h3>
+          <div class="song-card-meta">
+            ${song.key ? `<span class="song-card-key">Key: ${escapeHtml(song.key)}</span>` : ""}
+            <span>${chordCount} chord${chordCount === 1 ? "" : "s"}</span>
+          </div>
+        </div>
+        <button class="song-lyrics-btn" type="button">Lyrics</button>
+      `;
+
+      card.querySelector(".song-card-title").textContent = song.title;
+
+      card.addEventListener("click", () => openSong(song.id));
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openSong(song.id);
+        }
+      });
+
+      songGrid.appendChild(card);
+    });
+  }
+
+  // =========================================================
+  // RENDER: LYRICS & EDITABLE CHORDS SHEET
+  // =========================================================
+
+  function getActiveSong() {
+    return songs.find((s) => s.id === activeSongId) || null;
+  }
+
+  function updateEditModeUI() {
+    toggleEditChordsBtn.setAttribute("aria-pressed", String(editChordsMode));
+    toggleEditChordsBtn.textContent = editChordsMode ? "✎ Edit Chords: ON" : "✎ Edit Chords: OFF";
+    lyricsSheet.classList.toggle("edit-mode", editChordsMode);
+    editHelperBar.classList.toggle("hidden", !editChordsMode);
+  }
+
+  function renderLyricsSheet(song) {
+    lyricsSheet.innerHTML = "";
+    if (!song.chords) song.chords = {};
+
+    const lines = song.lyrics.replace(/\r\n/g, "\n").split("\n");
+
+    // Group lines into stanzas separated by blank lines so 2-column layout stays clean
+    let currentStanza = null;
+
+    function ensureStanza() {
+      if (!currentStanza) {
+        currentStanza = document.createElement("div");
+        currentStanza.className = "stanza-block";
+        lyricsSheet.appendChild(currentStanza);
+      }
+      return currentStanza;
+    }
+
+    lines.forEach((rawLine, lineIdx) => {
+      const trimmed = rawLine.trim();
+
+      if (trimmed === "") {
+        currentStanza = null;
+        return;
+      }
+
+      const stanza = ensureStanza();
+
+      // Section heading like [Verse 1] or [Chorus]
+      if (/^\[.+\]$/.test(trimmed)) {
+        const heading = document.createElement("div");
+        heading.className = "section-heading";
+        heading.textContent = trimmed.slice(1, -1);
+        stanza.appendChild(heading);
+        return;
+      }
+
+      const lineEl = document.createElement("div");
+      lineEl.className = "lyric-line";
+
+      const words = trimmed.split(/\s+/);
+
+      words.forEach((word, wordIdx) => {
+        const slotKey = `${lineIdx}:${wordIdx}`;
+        lineEl.appendChild(createWordSlot(song, slotKey, word, false));
+      });
+
+      // Trailing slot at the end of a line for turnaround/ending chords
+      const trailingKey = `${lineIdx}:${words.length}`;
+      lineEl.appendChild(createWordSlot(song, trailingKey, "", true));
+
+      stanza.appendChild(lineEl);
+    });
+  }
+
+  function createWordSlot(song, slotKey, wordText, isTrailing) {
+    const slot = document.createElement("span");
+    slot.className = isTrailing ? "word-slot trailing-slot" : "word-slot";
+    slot.dataset.slotKey = slotKey;
+
+    const chordCell = document.createElement("span");
+    chordCell.className = "chord-cell";
+
+    const chordVal = (song.chords && song.chords[slotKey]) || "";
+    const chip = createChordChip(slotKey, chordVal);
+    chordCell.appendChild(chip);
+
+    const wordEl = document.createElement("span");
+    wordEl.className = "lyric-word";
+    wordEl.textContent = wordText || "\u00A0";
+
+    // Tapping the word itself in Edit Chords mode also opens the chord input
+    wordEl.addEventListener("click", () => {
+      if (editChordsMode) {
+        openInlineChordEditor(chordCell, slotKey);
+      }
+    });
+
+    slot.appendChild(chordCell);
+    slot.appendChild(wordEl);
+    return slot;
+  }
+
+  function createChordChip(slotKey, chordVal) {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = chordVal ? "chord-chip" : "chord-chip empty-slot";
+    chip.textContent = chordVal || "+";
+    chip.title = chordVal ? `Edit chord "${chordVal}"` : "Add chord here";
+    chip.dataset.slotKey = slotKey;
+
+    chip.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openInlineChordEditor(chip.parentElement, slotKey);
+    });
+
+    return chip;
+  }
+
+  function openInlineChordEditor(chordCell, slotKey) {
+    const song = getActiveSong();
+    if (!song || !chordCell) return;
+
+    // If another input is already open, commit it first
+    if (activeChordInput && activeChordInput.dataset.slotKey !== slotKey) {
+      commitChordInput(activeChordInput);
+    }
+
+    const currentVal = (song.chords && song.chords[slotKey]) || "";
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "chord-input";
+    input.value = currentVal;
+    input.placeholder = "Chord";
+    input.maxLength = 16;
+    input.autocomplete = "off";
+    input.setAttribute("autocorrect", "off");
+    input.setAttribute("autocapitalize", "none");
+    input.setAttribute("spellcheck", "false");
+    input.setAttribute("inputmode", "text");
+    input.dataset.slotKey = slotKey;
+
+    let committed = false;
+
+    function finish(moveDir = 0) {
+      if (committed) return;
+      committed = true;
+      commitChordInput(input);
+      if (moveDir !== 0) {
+        focusAdjacentSlot(slotKey, moveDir);
+      }
+    }
+
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        finish(0);
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        committed = true;
+        restoreChip(chordCell, slotKey, currentVal);
+        if (activeChordInput === input) activeChordInput = null;
+      } else if (e.key === "Tab") {
+        e.preventDefault();
+        finish(e.shiftKey ? -1 : 1);
+      }
+    });
+
+    input.addEventListener("blur", () => {
+      // Small timeout allows quick-symbol buttons to keep focus on the input
+      setTimeout(() => {
+        if (!committed && document.activeElement !== input) {
+          finish(0);
+        }
+      }, 120);
+    });
+
+    chordCell.innerHTML = "";
+    chordCell.appendChild(input);
+    activeChordInput = input;
+
+    input.focus();
+    input.select();
+  }
+
+  function commitChordInput(input) {
+    const song = getActiveSong();
+    const slotKey = input.dataset.slotKey;
+    const chordCell = input.parentElement;
+    if (!song || !chordCell) return;
+
+    const cleaned = input.value.trim();
+    if (!song.chords) song.chords = {};
+
+    if (cleaned) {
+      song.chords[slotKey] = cleaned;
+    } else {
+      delete song.chords[slotKey];
+    }
+
+    saveSongs(true);
+    restoreChip(chordCell, slotKey, cleaned);
+    if (activeChordInput === input) {
+      activeChordInput = null;
+    }
+  }
+
+  function restoreChip(chordCell, slotKey, chordVal) {
+    chordCell.innerHTML = "";
+    chordCell.appendChild(createChordChip(slotKey, chordVal));
+  }
+
+  function focusAdjacentSlot(currentSlotKey, direction) {
+    const allSlots = Array.from(lyricsSheet.querySelectorAll(".word-slot"));
+    const idx = allSlots.findIndex((el) => el.dataset.slotKey === currentSlotKey);
+    if (idx === -1) return;
+    const nextEl = allSlots[idx + direction];
+    if (!nextEl) return;
+    const nextCell = nextEl.querySelector(".chord-cell");
+    if (nextCell) {
+      openInlineChordEditor(nextCell, nextEl.dataset.slotKey);
+    }
+  }
+
+  // =========================================================
+  // TRANSPOSE HELPER
+  // =========================================================
+
+  const NOTES_SHARP = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+  const FLAT_TO_SHARP = {
+    Db: "C#",
+    Eb: "D#",
+    Gb: "F#",
+    Ab: "G#",
+    Bb: "A#"
+  };
+
+  function transposeSingleNote(note, semitones) {
+    const normalized = FLAT_TO_SHARP[note] || note;
+    const idx = NOTES_SHARP.indexOf(normalized);
+    if (idx === -1) return note;
+    const nextIdx = (idx + semitones + 12) % 12;
+    return NOTES_SHARP[nextIdx];
+  }
+
+  function transposeChordSymbol(chord, semitones) {
+    if (!chord) return chord;
+    return chord.replace(/\b([A-G][#b]?)/g, (match) => transposeSingleNote(match, semitones));
+  }
+
+  function transposeActiveSong(semitones) {
+    const song = getActiveSong();
+    if (!song) return;
+    if (activeChordInput) {
+      commitChordInput(activeChordInput);
+    }
+    if (song.key) {
+      song.key = transposeChordSymbol(song.key, semitones);
+      songKeyInput.value = song.key;
+    }
+    if (song.chords) {
+      Object.keys(song.chords).forEach((k) => {
+        song.chords[k] = transposeChordSymbol(song.chords[k], semitones);
+      });
+    }
+    saveSongs(true);
+    renderLyricsSheet(song);
+  }
+
+  // =========================================================
+  // ADD / EDIT / DELETE SONG MODAL
+  // =========================================================
+
+  function openAddSongModal() {
+    modalEditingSongId = null;
+    modalHeading.textContent = "Add Christmas Song";
+    modalTitleInput.value = "";
+    modalKeyInput.value = "G";
+    modalLyricsInput.value = "";
+    deleteSongBtn.classList.add("hidden");
+    songModal.classList.remove("hidden");
+    modalTitleInput.focus();
+  }
+
+  function openEditSongModal(song) {
+    modalEditingSongId = song.id;
+    modalHeading.textContent = "Edit Song Lyrics";
+    modalTitleInput.value = song.title;
+    modalKeyInput.value = song.key || "";
+    modalLyricsInput.value = song.lyrics;
+    deleteSongBtn.classList.remove("hidden");
+    songModal.classList.remove("hidden");
+    modalTitleInput.focus();
+  }
+
+  function closeSongModal() {
+    songModal.classList.add("hidden");
+  }
+
+  function handleSaveSongModal(e) {
+    e.preventDefault();
+    const title = modalTitleInput.value.trim();
+    const key = modalKeyInput.value.trim();
+    const lyrics = modalLyricsInput.value.replace(/\r\n/g, "\n").trim();
+
+    if (!title || !lyrics) return;
+
+    if (modalEditingSongId) {
+      const song = songs.find((s) => s.id === modalEditingSongId);
+      if (song) {
+        song.title = title;
+        song.key = key;
+        song.lyrics = lyrics;
+        saveSongs(true);
+        activeSongTitle.textContent = song.title;
+        songKeyInput.value = song.key;
+        renderLyricsSheet(song);
+      }
+    } else {
+      const newSong = {
+        id: "song-" + Date.now(),
+        title,
+        key,
+        lyrics,
+        chords: {}
+      };
+      songs.push(newSong);
+      saveSongs(true);
+      closeSongModal();
+      openSong(newSong.id);
+      return;
+    }
+
+    closeSongModal();
+  }
+
+  function handleDeleteSong() {
+    if (!modalEditingSongId) return;
+    const song = songs.find((s) => s.id === modalEditingSongId);
+    if (!song) return;
+    const ok = window.confirm(`Delete "${song.title}"?`);
+    if (!ok) return;
+
+    songs = songs.filter((s) => s.id !== modalEditingSongId);
+    saveSongs(false);
+    closeSongModal();
+    openSongList();
+  }
+
+  // =========================================================
+  // EXPORT / IMPORT BACKUP (JSON)
+  // =========================================================
+
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(songs, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "anugraha-choir-christmas-chords.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function importBackup(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        if (!Array.isArray(parsed)) throw new Error("Invalid format");
+        songs = parsed;
+        saveSongs(false);
+        renderSongList(songSearchInput.value);
+        window.alert(`Imported ${songs.length} songs successfully.`);
+      } catch (err) {
+        window.alert("Could not import file. Please select a valid JSON backup.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // =========================================================
+  // UTILITIES
+  // =========================================================
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // =========================================================
+  // EVENT LISTENERS
+  // =========================================================
+
+  openLyricsListBtn.addEventListener("click", openSongList);
+  backToHomeBtn.addEventListener("click", () => showScreen(homeScreen));
+  backToListBtn.addEventListener("click", () => {
+    if (activeChordInput) commitChordInput(activeChordInput);
+    openSongList();
+  });
+
+  songSearchInput.addEventListener("input", () => {
+    renderSongList(songSearchInput.value);
+  });
+
+  songKeyInput.addEventListener("input", () => {
+    const song = getActiveSong();
+    if (!song) return;
+    song.key = songKeyInput.value.trim();
+    saveSongs(true);
+  });
+
+  toggleEditChordsBtn.addEventListener("click", () => {
+    if (activeChordInput) commitChordInput(activeChordInput);
+    editChordsMode = !editChordsMode;
+    updateEditModeUI();
+  });
+
+  transposeDownBtn.addEventListener("click", () => transposeActiveSong(-1));
+  transposeUpBtn.addEventListener("click", () => transposeActiveSong(1));
+
+  fontDownBtn.addEventListener("click", () => {
+    prefs.fontSize = Math.max(15, prefs.fontSize - 2);
+    savePrefs();
+    applyPrefs();
+  });
+
+  fontUpBtn.addEventListener("click", () => {
+    prefs.fontSize = Math.min(36, prefs.fontSize + 2);
+    savePrefs();
+    applyPrefs();
+  });
+
+  columnsToggleBtn.addEventListener("click", () => {
+    prefs.columns = prefs.columns === 2 ? 1 : 2;
+    savePrefs();
+    applyPrefs();
+  });
+
+  editLyricsBtn.addEventListener("click", () => {
+    const song = getActiveSong();
+    if (song) openEditSongModal(song);
+  });
+
+  // Quick-symbol helper buttons for tablet keyboard convenience
+  document.querySelectorAll(".sym-btn[data-sym]").forEach((btn) => {
+    btn.addEventListener("pointerdown", (e) => e.preventDefault());
+    btn.addEventListener("click", () => {
+      if (!activeChordInput) return;
+      const sym = btn.dataset.sym;
+      const start = activeChordInput.selectionStart ?? activeChordInput.value.length;
+      const end = activeChordInput.selectionEnd ?? activeChordInput.value.length;
+      const val = activeChordInput.value;
+      activeChordInput.value = val.slice(0, start) + sym + val.slice(end);
+      const pos = start + sym.length;
+      activeChordInput.setSelectionRange(pos, pos);
+      activeChordInput.focus();
+    });
+  });
+
+  clearActiveChordBtn.addEventListener("pointerdown", (e) => e.preventDefault());
+  clearActiveChordBtn.addEventListener("click", () => {
+    if (!activeChordInput) return;
+    activeChordInput.value = "";
+    commitChordInput(activeChordInput);
+  });
+
+  addSongBtn.addEventListener("click", openAddSongModal);
+  closeModalBtn.addEventListener("click", closeSongModal);
+  cancelModalBtn.addEventListener("click", closeSongModal);
+  deleteSongBtn.addEventListener("click", handleDeleteSong);
+  songForm.addEventListener("submit", handleSaveSongModal);
+
+  songModal.addEventListener("click", (e) => {
+    if (e.target === songModal) closeSongModal();
+  });
+
+  exportBtn.addEventListener("click", exportBackup);
+  importBtn.addEventListener("click", () => importFileInput.click());
+  importFileInput.addEventListener("change", (e) => {
+    importBackup(e.target.files[0]);
+    importFileInput.value = "";
+  });
+
+  themeBtns.forEach((btn) => {
+    if (btn) btn.addEventListener("click", toggleTheme);
+  });
+
+  // Init
+  applyPrefs();
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+[dev]
+  command = "npm run dev"
+  targetPort = 5173
+
+[[redirects]]
+  from = "/api/songbook"
+  to = "/.netlify/functions/songbook"
+  status = 200
+
+[[redirects]]
+  from = "/api/admin-unlock"
+  to = "/.netlify/functions/admin-unlock"
+  status = 200
+
+[[redirects]]
+  from = "/api/admin-songbook"
+  to = "/.netlify/functions/admin-songbook"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
