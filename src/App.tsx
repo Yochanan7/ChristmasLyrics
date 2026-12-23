@@ -413,15 +413,10 @@ export const App: React.FC = () => {
       id?: string;
       sn: number;
       categoryId: string;
-      number?: string;
       title: string;
-      artist: string;
       key: string;
-      capo: string;
       beat: string;
-      tempo: string;
       lyrics: string;
-      chordNotes: string;
     },
     openChordEditorAfter = false
   ) => {
@@ -438,17 +433,11 @@ export const App: React.FC = () => {
         ...(existing as Song),
         sn: assignedSn,
         categoryId: data.categoryId,
-        number: data.number,
-        type: data.number ? "Bhajan" : existing?.type || "Song",
         title: data.title,
-        artist: data.artist,
         key: data.key,
-        capo: data.capo,
         beat: data.beat,
-        tempo: data.tempo,
         lyrics: hasParsedChords ? parsed.lyrics : data.lyrics,
         chords: hasParsedChords ? parsed.chords : existing?.chords || {},
-        chordNotes: data.chordNotes,
         pendingLyrics: false,
         updatedAt: now,
       };
@@ -461,17 +450,16 @@ export const App: React.FC = () => {
         id: `song-${now}`,
         sn: assignedSn,
         categoryId: data.categoryId,
-        number: data.number,
-        type: data.number ? "Bhajan" : "Song",
+        type: "Song",
         title: data.title,
-        artist: data.artist,
+        artist: "",
         key: data.key,
-        capo: data.capo,
+        capo: "None",
         beat: data.beat,
-        tempo: data.tempo,
+        tempo: "",
         language: "Nepali",
         lyrics: hasParsedChords ? parsed.lyrics : data.lyrics,
-        chordNotes: data.chordNotes,
+        chordNotes: "",
         chords: hasParsedChords ? parsed.chords : {},
         pendingLyrics: false,
         createdAt: now,
@@ -726,7 +714,6 @@ export const App: React.FC = () => {
     const header = `${activeCategory.name} (${activeCategorySongs.length} songs)`;
     const lines = activeCategorySongs.map((s) => {
       const details = [
-        s.artist ? `(${s.artist})` : "",
         s.key ? `Key: ${s.key}` : "",
         s.beat ? `Beat: ${s.beat}` : "",
       ]

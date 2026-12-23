@@ -86,8 +86,6 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
           `sn ${song.sn}`.includes(normalizedQuery) ||
           song.title.toLowerCase().includes(normalizedQuery) ||
           (song.shortLabel || "").toLowerCase().includes(normalizedQuery) ||
-          (song.number || "").toLowerCase().includes(normalizedQuery) ||
-          song.artist.toLowerCase().includes(normalizedQuery) ||
           catName.toLowerCase().includes(normalizedQuery)
         );
       })
@@ -108,9 +106,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
         (s) =>
           String(s.sn) === normalizedQuery ||
           s.title.toLowerCase().includes(normalizedQuery) ||
-          (s.shortLabel || "").toLowerCase().includes(normalizedQuery) ||
-          (s.number || "").toLowerCase().includes(normalizedQuery) ||
-          s.artist.toLowerCase().includes(normalizedQuery)
+          (s.shortLabel || "").toLowerCase().includes(normalizedQuery)
       );
     });
   }, [sortedCategories, normalizedQuery, songsByCategory]);
@@ -131,7 +127,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
               className="search-input"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search SN #, भजन, title, artist..."
+              placeholder="Search SN #, title..."
               autoComplete="off"
             />
             {searchQuery && (
@@ -223,7 +219,6 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                       <div className="search-song-title">{song.title}</div>
                       <div className="search-song-meta">
                         {categoryNameMap.get(song.categoryId)}
-                        {song.artist ? ` • ${song.artist}` : ""}
                         {song.key ? ` • Key ${song.key}` : ""}
                       </div>
                     </div>

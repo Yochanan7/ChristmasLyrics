@@ -350,15 +350,10 @@ interface SongModalProps {
       id?: string;
       sn: number;
       categoryId: string;
-      number?: string;
       title: string;
-      artist: string;
       key: string;
-      capo: string;
       beat: string;
-      tempo: string;
       lyrics: string;
-      chordNotes: string;
     },
     openChordEditorAfter?: boolean
   ) => void;
@@ -377,33 +372,23 @@ export const SongModal: React.FC<SongModalProps> = ({
 }) => {
   const [sn, setSn] = useState(String(nextSuggestedSn));
   const [title, setTitle] = useState("");
-  const [bhajanNumber, setBhajanNumber] = useState("");
-  const [artist, setArtist] = useState("");
   const [categoryId, setCategoryId] = useState(defaultCategoryId);
   const [key, setKey] = useState("G");
   const [beat, setBeat] = useState("");
-  const [capo, setCapo] = useState("None");
-  const [tempo, setTempo] = useState("");
   const [lyrics, setLyrics] = useState("");
-  const [chordNotes, setChordNotes] = useState("");
 
   useEffect(() => {
     if (open) {
       setSn(String(editingSong?.sn ?? nextSuggestedSn));
       setTitle(editingSong?.title ?? "");
-      setBhajanNumber(editingSong?.number ?? "");
-      setArtist(editingSong?.artist ?? "");
       setCategoryId(editingSong?.categoryId ?? defaultCategoryId);
       setKey(editingSong?.key ?? "G");
       setBeat(editingSong?.beat ?? "");
-      setCapo(editingSong?.capo ?? "None");
-      setTempo(editingSong?.tempo ?? "");
       setLyrics(
         editingSong?.pendingLyrics
           ? ""
           : editingSong?.lyrics ?? "[Chorus]\n"
       );
-      setChordNotes(editingSong?.chordNotes ?? "");
     }
   }, [open, editingSong, defaultCategoryId, nextSuggestedSn]);
 
@@ -420,15 +405,10 @@ export const SongModal: React.FC<SongModalProps> = ({
             ? parsedSn
             : nextSuggestedSn,
         categoryId,
-        number: bhajanNumber.trim() || undefined,
         title: title.trim(),
-        artist: artist.trim(),
         key: key.trim(),
         beat: beat.trim(),
-        capo: capo.trim() || "None",
-        tempo: tempo.trim(),
         lyrics: lyrics.trim() || `[Verse 1]\n${title.trim()}`,
-        chordNotes: chordNotes.trim(),
       },
       openChordEditorAfter
     );
@@ -499,29 +479,6 @@ export const SongModal: React.FC<SongModalProps> = ({
               </select>
             </div>
             <div className="field">
-              <label htmlFor="song-artist">Artist / Composer</label>
-              <input
-                id="song-artist"
-                type="text"
-                value={artist}
-                onChange={(e) => setArtist(e.target.value)}
-                placeholder="e.g., Adrian Dewan"
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="song-bhajan-num">Bhajan # (Optional)</label>
-              <input
-                id="song-bhajan-num"
-                type="text"
-                value={bhajanNumber}
-                onChange={(e) => setBhajanNumber(e.target.value)}
-                placeholder="e.g., 40"
-              />
-            </div>
-          </div>
-
-          <div className="form-grid-4">
-            <div className="field">
               <label htmlFor="song-key">Key / Scale</label>
               <input
                 id="song-key"
@@ -541,26 +498,6 @@ export const SongModal: React.FC<SongModalProps> = ({
                 placeholder="6/8 or 4/4"
               />
             </div>
-            <div className="field">
-              <label htmlFor="song-capo">Capo</label>
-              <input
-                id="song-capo"
-                type="text"
-                value={capo}
-                onChange={(e) => setCapo(e.target.value)}
-                placeholder="None"
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="song-tempo">Tempo</label>
-              <input
-                id="song-tempo"
-                type="text"
-                value={tempo}
-                onChange={(e) => setTempo(e.target.value)}
-                placeholder="90 BPM"
-              />
-            </div>
           </div>
 
           <div className="field">
@@ -572,17 +509,6 @@ export const SongModal: React.FC<SongModalProps> = ({
               value={lyrics}
               onChange={(e) => setLyrics(e.target.value)}
               placeholder={`[Chorus]\n[D]अर्द्ध निशामा [G]लिई सुसन्देश\n\nOr paste chords on the line above lyrics, or save and tap words to place chords!`}
-            />
-          </div>
-
-          <div className="field">
-            <label htmlFor="song-notes">Rehearsal / Chord Notes</label>
-            <textarea
-              id="song-notes"
-              style={{ minHeight: 72 }}
-              value={chordNotes}
-              onChange={(e) => setChordNotes(e.target.value)}
-              placeholder="Intro: G - D - Em - C..."
             />
           </div>
 

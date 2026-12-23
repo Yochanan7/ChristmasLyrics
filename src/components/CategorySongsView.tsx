@@ -16,7 +16,7 @@ import {
   Save,
   Search,
 } from "lucide-react";
-import { Category, DisplayPreferences, Song, SongViewMode } from "../types";
+import { Category, DisplayPreferences, Song } from "../types";
 import { transposeChordsMap } from "../utils/chords";
 import { formatSongForCopy } from "../utils/chordParser";
 import { EditableChordSheet } from "./EditableChordSheet";
@@ -104,7 +104,6 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
   onEditCategory,
 }) => {
   const [localFilter, setLocalFilter] = useState("");
-  const [viewMode, setViewMode] = useState<SongViewMode>("chords");
   const [copiedLyrics, setCopiedLyrics] = useState(false);
 
   const sortedSongs = useMemo(
@@ -122,8 +121,6 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
         `#${s.sn}` === q ||
         s.title.toLowerCase().includes(q) ||
         (s.shortLabel || "").toLowerCase().includes(q) ||
-        (s.number || "").toLowerCase().includes(q) ||
-        s.artist.toLowerCase().includes(q) ||
         s.key.toLowerCase().includes(q) ||
         (s.beat || "").toLowerCase().includes(q)
     );
@@ -276,7 +273,7 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
               className="search-input sidebar-search-input"
               value={localFilter}
               onChange={(e) => setLocalFilter(e.target.value)}
-              placeholder="Filter SN #, title, भजन, key..."
+              placeholder="Filter SN #, title, key..."
               aria-label="Filter songs in setlist"
             />
           </div>
@@ -308,12 +305,6 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
                     </div>
 
                     <div className="song-row-pills">
-                      {song.type === "Bhajan" && song.number ? (
-                        <span className="meta-pill">Bhajan {song.number}</span>
-                      ) : song.artist ? (
-                        <span className="sidebar-artist">{song.artist}</span>
-                      ) : null}
-
                       {song.key && (
                         <span className="meta-pill pill-blue">{song.key}</span>
                       )}
@@ -386,11 +377,6 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
                   <div className="paper-title-group">
                     <div className="paper-sn-row">
                       <span className="sn-hero-badge">SN #{activeSong.sn}</span>
-                      {activeSong.number && (
-                        <span className="meta-pill">
-                          Bhajan {activeSong.number}
-                        </span>
-                      )}
                       {activeSong.type && (
                         <span className="meta-pill">{activeSong.type}</span>
                       )}
@@ -398,18 +384,21 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
                     <h1 className="paper-song-title">
                       {activeSong.shortLabel || activeSong.title}
                     </h1>
-                    <span className="paper-song-sub">
-                      {[
-                        activeSong.shortLabel &&
-                        activeSong.shortLabel !== activeSong.title
-                          ? activeSong.title
-                          : "",
-                        activeSong.artist,
-                        activeSong.language,
-                      ]
-                        .filter(Boolean)
-                        .join(" • ")}
-                    </span>
+                    {(activeSong.shortLabel &&
+                      activeSong.shortLabel !== activeSong.title) ||
+                    activeSong.language ? (
+                      <span className="paper-song-sub">
+                        {[
+                          activeSong.shortLabel &&
+                          activeSong.shortLabel !== activeSong.title
+                            ? activeSong.title
+                            : "",
+                          activeSong.language,
+                        ]
+                          .filter(Boolean)
+                          .join(" • ")}
+                      </span>
+                    ) : null}
                   </div>
 
                   <div className="paper-meta-strip">
@@ -527,18 +516,6 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
                   <div className="reader-subtoolbar-left">
                     <button
                       type="button"
-                      className={`btn btn-sm ${
-                        viewMode === "notes" ? "btn-yellow" : "btn-secondary"
-                      }`}
-                      onClick={() =>
-                        setViewMode(viewMode === "notes" ? "chords" : "notes")
-                      }
-                    >
-                      {viewMode === "notes" ? "Back to Song" : "Rehearsal Notes"}
-                    </button>
-
-                    <button
-                      type="button"
                       className="btn btn-secondary btn-sm reader-advanced-control"
                       onClick={() =>
                         onUpdateDisplayPrefs({
@@ -575,7 +552,7 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
 
                   {isAdmin && (
                     <div className="reader-subtoolbar-right">
-                      {displayPrefs.showChords && viewMode === "chords" && (
+                      {displayPrefs.showChords && (
                         <button
                           type="button"
                           className={`btn btn-sm ${
@@ -603,7 +580,7 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
                   )}
                 </div>
 
-                {activeSong.pendingLyrics && viewMode !== "notes" ? (
+                {activeSong.pendingLyrics ? (
                   <div className="empty-state" style={{ margin: "auto 0" }}>
                     <ClipboardPaste size={36} />
                     <div style={{ fontSize: 18, fontWeight: 700 }}>
@@ -626,32 +603,6 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
                         <span>Add Lyrics &amp; Chords</span>
                       </button>
                     )}
-                  </div>
-                ) : viewMode === "notes" ? (
-                  <div className="sheet-body">
-                    <div className="field">
-                      <label htmlFor="chord-notes-area">
-                        Chord Progression &amp; Rehearsal Notes
-                      </label>
-                      {isAdmin ? (
-                        <textarea
-                          id="chord-notes-area"
-                          className="notes-editor"
-                          value={activeSong.chordNotes}
-                          onChange={(e) =>
-                            onUpdateSongField(activeSong.id, {
-                              chordNotes: e.target.value,
-                            })
-                          }
-                          placeholder="Write chord progressions, transitions, capo notes..."
-                        />
-                      ) : (
-                        <div className="notes-readonly">
-                          {activeSong.chordNotes ||
-                            "No rehearsal notes added for this song yet."}
-                        </div>
-                      )}
-                    </div>
                   </div>
                 ) : (
                   <EditableChordSheet
