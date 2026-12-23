@@ -2263,3 +2263,79 @@ select:focus-visible {
   border-left: 4px solid var(--yellow);
   padding-left: 10px;
 }
+
+/* ==========================================================================
+   NOTEPAD BLINKING UNDERLINE CURSOR, FAINT GUIDES & EXACT UNIVERSAL ALIGNMENT
+   ========================================================================== */
+
+/* Keep horizontal text column IDENTICAL between Edit Mode and Read Mode */
+.sheet-body.edit-mode .word-slot {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.sheet-body.edit-mode .grapheme-end-slot {
+  min-width: 2px;
+  border-bottom: none;
+}
+
+.chord-anchor-float.editable {
+  margin-left: -4px;
+  margin-bottom: 2px;
+  padding: 0 3px;
+}
+
+.sheet-body.edit-mode .grapheme-unit.slot-active {
+  background: transparent;
+  box-shadow: inset 0 -2px 0 var(--blue);
+  animation: notepad-blink-underline 1s steps(2, start) infinite;
+}
+
+.chord-notepad-cursor {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  margin-bottom: 4px;
+  width: 14px;
+  height: 3px;
+  background: var(--blue);
+  border-radius: 1px;
+  pointer-events: none;
+  animation: notepad-blink 0.9s steps(2, start) infinite;
+}
+
+@keyframes notepad-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes notepad-blink-underline {
+  0%,
+  49% {
+    box-shadow: inset 0 -2px 0 var(--blue);
+  }
+  50%,
+  100% {
+    box-shadow: inset 0 -2px 0 transparent;
+  }
+}
+
+.chord-plus-hint.faint-guide {
+  opacity: 0.22;
+  border-color: var(--border-subtle);
+  color: var(--ink-muted);
+  background: transparent;
+  transition: opacity 150ms ease-out, border-color 150ms ease-out;
+}
+
+.word-slot:hover .chord-plus-hint.faint-guide {
+  opacity: 0.78;
+  border-color: var(--blue);
+  color: var(--blue);
+}

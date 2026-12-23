@@ -215,6 +215,18 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
     return slots;
   }, [lyricLineIndices, lines]);
 
+  // Initialize blinking notepad cursor on the first word when entering Visual edit mode
+  useEffect(() => {
+    if (
+      editMode &&
+      editorMode === "visual" &&
+      !selectedSlot &&
+      allWordStartSlots.length > 0
+    ) {
+      setSelectedSlot(allWordStartSlots[0]);
+    }
+  }, [editMode, editorMode, selectedSlot, allWordStartSlots]);
+
   // Helper: first lyric slot of every stanza/section (for Cmd/Ctrl + Enter)
   const stanzaStartSlots = useMemo(() => {
     return stanzas
@@ -408,6 +420,16 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
     const handleKeyDown = (e: KeyboardEvent) => {
       const isMod = e.metaKey || e.ctrlKey;
 
+      // Cmd/Ctrl + "+" (or "=") adds a new chord badge at the current cursor index
+      if (isMod && (e.key === "+" || e.key === "=")) {
+        e.preventDefault();
+        const targetSlot = selectedSlot || allWordStartSlots[0];
+        if (targetSlot) {
+          openInlineEditor(targetSlot, song.chords[targetSlot] || "");
+        }
+        return;
+      }
+
       // Cmd/Ctrl + Enter jumps to next section (Shift+Cmd/Ctrl+Enter -> previous section)
       if (isMod && e.key === "Enter") {
         if (editMode && editorMode === "bracket") return;
@@ -421,6 +443,17 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
       }
 
       if (!editMode || editorMode !== "visual") return;
+
+      // Cmd/Ctrl + Backspace/Delete deletes chord badge at current cursor
+      if (isMod && (e.key === "Backspace" || e.key === "Delete")) {
+        if (selectedSlot && song.chords[selectedSlot]) {
+          e.preventDefault();
+          setInlineEditSlot(null);
+          setInlineDraft("");
+          onUpdateChord(selectedSlot, "");
+        }
+        return;
+      }
 
       // Undo / Redo
       if (isMod && e.key.toLowerCase() === "z") {
@@ -436,7 +469,7 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
       // If typing inside an input/textarea/select, let it handle normal keys
       if (isEditableInputFocused(e.target)) return;
 
-      // Escape clears selection
+      // Escape clears brush/eraser (keeps blinking cursor visible unless pressed again)
       if (e.key === "Escape") {
         if (activeBrush || eraserActive) {
           setActiveBrush(null);
@@ -447,10 +480,24 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
         return;
       }
 
-      // Arrow keys: Left/Right move chord (or cursor if Shift or empty slot)
+      // Arrow keys: notepad cursor navigation (hold Shift or Alt/Option to slide the chord itself!)
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
         e.preventDefault();
-        stepSelectedSlot(e.key === "ArrowLeft" ? -1 : 1, !e.shiftKey);
+        const shouldSlideChord = e.shiftKey || e.altKey;
+        stepSelectedSlot(e.key === "ArrowLeft" ? -1 : 1, shouldSlideChord);
+        return;
+      }
+
+      // Home / End: jump blinking cursor to start / end of the current lyric line
+      if (e.key === "Home" || e.key === "End") {
+        if (!selectedParsed) return;
+        e.preventDefault();
+        const lineSlots = getLineSlots(selectedParsed.lineIdx);
+        if (lineSlots.length === 0) return;
+        const target =
+          e.key === "Home" ? lineSlots[0] : lineSlots[lineSlots.length - 1];
+        setSelectedSlot(target);
+        scrollSlotIntoView(target);
         return;
       }
 
@@ -549,6 +596,7 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
     lines,
     lyricLineIndices,
     allWordStartSlots,
+    getLineSlots,
     jumpToAdjacentStanza,
     stepSelectedSlot,
     scrollSlotIntoView,
@@ -739,7 +787,13 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
       onKeyDown={(e) => {
         e.stopPropagation();
         const isMod = e.metaKey || e.ctrlKey;
-        if (isMod && e.key === "Enter") {
+        if (isMod && (e.key === "Backspace" || e.key === "Delete")) {
+          e.preventDefault();
+          onUpdateChord(slotKey, "");
+          setInlineEditSlot(null);
+          setInlineDraft("");
+          setSelectedSlot(slotKey);
+        } else if (isMod && e.key === "Enter") {
           e.preventDefault();
           commitInlineEditor({ jumpStanzaDir: e.shiftKey ? -1 : 1 });
         } else if (e.key === "Enter") {
@@ -969,15 +1023,20 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
                                       {chordVal}
                                     </span>
                                   ) : null}
+                                  {interactive && isSelected && !isInlineOpen && !chordVal && (
+                                    <span
+                                      className="chord-notepad-cursor"
+                                      aria-hidden="true"
+                                    />
+                                  )}
                                   {interactive &&
                                     !isInlineOpen &&
                                     !chordVal &&
+                                    !isSelected &&
                                     gIdx === 0 &&
                                     wordChords.length === 0 && (
                                       <span
-                                        className={`chord-plus-hint ${
-                                          isSelected ? "is-editing" : ""
-                                        }`}
+                                        className="chord-plus-hint faint-guide"
                                         aria-hidden="true"
                                       >
                                         +
@@ -1057,6 +1116,11 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
                                     >
                                       {endChord}
                                     </span>
+                                  ) : interactive && isEndSelected ? (
+                                    <span
+                                      className="chord-notepad-cursor"
+                                      aria-hidden="true"
+                                    />
                                   ) : null}
                                 </span>
                               );
@@ -1125,11 +1189,11 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
         <>
           {stanzas.length > 0 && (
             <p className="editor-inline-tip">
-              Select a badge and use <strong>← / →</strong> to move chords,{" "}
-              <strong>just type</strong> to edit inline,{" "}
-              <strong>Tab</strong> for next word,{" "}
-              <strong>⌘/Ctrl+Enter</strong> for next section, or{" "}
-              <strong>Backspace</strong> to delete.
+              <strong>Notepad Mode:</strong> <strong>← → ↑ ↓</strong> move cursor ·{" "}
+              <strong>⌘/+</strong> add chord · <strong>Type</strong> to edit ·{" "}
+              <strong>Enter</strong> confirm · <strong>⌘+Delete</strong> remove ·{" "}
+              <strong>Alt/Shift+← →</strong> slide chord ·{" "}
+              <strong>⌘+Enter</strong> next section.
             </p>
           )}
           {renderSheetContent(song.lyrics, song.chords, true)}
