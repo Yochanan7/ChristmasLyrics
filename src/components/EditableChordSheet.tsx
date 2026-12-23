@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ClipboardCheck, ClipboardCopy } from "lucide-react";
 import { Song } from "../types";
 import { getDiatonicChordsForKey } from "../utils/chords";
@@ -81,6 +81,17 @@ function buildStanzas(lines: string[]): StanzaGroup[] {
   return stanzas;
 }
 
+function isEditableInputFocused(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName.toLowerCase();
+  return (
+    tag === "input" ||
+    tag === "textarea" ||
+    tag === "select" ||
+    target.isContentEditable
+  );
+}
+
 export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
   song,
   displayKey,
@@ -105,6 +116,9 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
   const [activeBrush, setActiveBrush] = useState<string | null>(null);
   const [eraserActive, setEraserActive] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
+  const [inlineEditSlot, setInlineEditSlot] = useState<string | null>(null);
+  const [inlineDraft, setInlineDraft] = useState("");
+  const [readStanzaIdx, setReadStanzaIdx] = useState<number>(-1);
   const [copiedStanza, setCopiedStanza] = useState<{
     label: string;
     lineIndices: number[];
@@ -115,6 +129,7 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
 
   const sheetRef = useRef<HTMLDivElement | null>(null);
   const bracketRef = useRef<HTMLTextAreaElement | null>(null);
+  const inlineInputRef = useRef<HTMLInputElement | null>(null);
   const dragRef = useRef<DragState | null>(null);
 
   const diatonicPalette = useMemo(
@@ -124,13 +139,26 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
 
   useEffect(() => {
     setSelectedSlot(null);
+    setInlineEditSlot(null);
+    setInlineDraft("");
     setActiveBrush(null);
     setEraserActive(false);
     setCopiedStanza(null);
     setEditorMode("visual");
     setDragState(null);
+    setReadStanzaIdx(-1);
     dragRef.current = null;
   }, [song.id, editMode]);
+
+  // Focus inline chord input as soon as it opens
+  useEffect(() => {
+    if (inlineEditSlot && inlineInputRef.current) {
+      const el = inlineInputRef.current;
+      el.focus();
+      const len = el.value.length;
+      el.setSelectionRange(len, len);
+    }
+  }, [inlineEditSlot]);
 
   // Keep Bracket Text synced when entering bracket mode or after undo/redo
   useEffect(() => {
@@ -139,26 +167,6 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
     }
   }, [editMode, editorMode, song.lyrics, song.chords, bracketDirty]);
 
-  // Keyboard Undo / Redo shortcuts while editing chords
-  useEffect(() => {
-    if (!editMode) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const isMod = e.metaKey || e.ctrlKey;
-      if (!isMod) return;
-      if (editorMode === "bracket") return; // let native textarea handle its own undo
-      if (e.key.toLowerCase() === "z") {
-        e.preventDefault();
-        if (e.shiftKey) {
-          if (canRedo) onRedo();
-        } else if (canUndo) {
-          onUndo();
-        }
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [editMode, editorMode, canUndo, canRedo, onUndo, onRedo]);
-
   const lines = useMemo(
     () => song.lyrics.replace(/\r\n/g, "\n").split("\n"),
     [song.lyrics]
@@ -166,57 +174,387 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
 
   const stanzas = useMemo(() => buildStanzas(lines), [lines]);
 
+  // Helper: all lyric line indices (non-empty, non-section-header)
+  const lyricLineIndices = useMemo(() => {
+    const out: number[] = [];
+    lines.forEach((raw, idx) => {
+      const trimmed = raw.trim();
+      if (trimmed && !/^\[[^\]\[]+\]$/.test(trimmed)) out.push(idx);
+    });
+    return out;
+  }, [lines]);
+
+  // Helper: all grapheme slots on a specific lyric line (crosses word boundaries cleanly!)
+  const getLineSlots = useCallback(
+    (lineIdx: number): string[] => {
+      const trimmed = (lines[lineIdx] || "").trim();
+      if (!trimmed || /^\[[^\]\[]+\]$/.test(trimmed)) return [];
+      const words = trimmed.split(/\s+/);
+      const slots: string[] = [];
+      words.forEach((word, wordIdx) => {
+        const graphemes = splitWordIntoGraphemes(word);
+        graphemes.forEach((_, gIdx) => {
+          slots.push(formatSlotKey(lineIdx, wordIdx, gIdx));
+        });
+        slots.push(formatSlotKey(lineIdx, wordIdx, "end"));
+      });
+      return slots;
+    },
+    [lines]
+  );
+
+  // Helper: all word-start slots across the song (for Tab / Shift+Tab)
+  const allWordStartSlots = useMemo(() => {
+    const slots: string[] = [];
+    lyricLineIndices.forEach((lineIdx) => {
+      const words = (lines[lineIdx] || "").trim().split(/\s+/);
+      words.forEach((_, wordIdx) => {
+        slots.push(formatSlotKey(lineIdx, wordIdx, 0));
+      });
+    });
+    return slots;
+  }, [lyricLineIndices, lines]);
+
+  // Helper: first lyric slot of every stanza/section (for Cmd/Ctrl + Enter)
+  const stanzaStartSlots = useMemo(() => {
+    return stanzas
+      .map((stanza) => {
+        const firstLyricLine = stanza.lines.find(
+          (l) => !/^\[[^\]\[]+\]$/.test(l.text)
+        );
+        return firstLyricLine
+          ? {
+              stanzaId: stanza.id,
+              lineIdx: firstLyricLine.lineIdx,
+              slotKey: formatSlotKey(firstLyricLine.lineIdx, 0, 0),
+            }
+          : null;
+      })
+      .filter((x): x is { stanzaId: number; lineIdx: number; slotKey: string } =>
+        Boolean(x)
+      );
+  }, [stanzas]);
+
+  const scrollSlotIntoView = useCallback((slotKey: string) => {
+    requestAnimationFrame(() => {
+      const el = sheetRef.current?.querySelector<HTMLElement>(
+        `[data-grapheme-slot="${slotKey}"]`
+      );
+      el?.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+    });
+  }, []);
+
+  const jumpToAdjacentStanza = useCallback(
+    (dir: 1 | -1) => {
+      if (stanzas.length === 0) return;
+
+      // In Read mode: scroll to next/prev stanza block
+      if (!editMode) {
+        const nextIdx =
+          readStanzaIdx < 0
+            ? dir === 1
+              ? 0
+              : stanzas.length - 1
+            : (readStanzaIdx + dir + stanzas.length) % stanzas.length;
+        setReadStanzaIdx(nextIdx);
+        const stanzaEl = sheetRef.current?.querySelector<HTMLElement>(
+          `[data-stanza-id="${stanzas[nextIdx].id}"]`
+        );
+        stanzaEl?.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+
+      // In Visual Edit mode: jump selected slot to first word of next/prev stanza
+      if (stanzaStartSlots.length === 0) return;
+      let currentIdx = -1;
+      if (selectedSlot) {
+        const parsed = parseSlotKey(selectedSlot);
+        if (parsed) {
+          currentIdx = stanzas.findIndex((stanza) =>
+            stanza.lines.some((l) => l.lineIdx === parsed.lineIdx)
+          );
+        }
+      }
+      const nextStanzaPos =
+        currentIdx === -1
+          ? dir === 1
+            ? 0
+            : stanzaStartSlots.length - 1
+          : (currentIdx + dir + stanzaStartSlots.length) % stanzaStartSlots.length;
+      const target = stanzaStartSlots[nextStanzaPos];
+      setSelectedSlot(target.slotKey);
+      setInlineEditSlot(null);
+      scrollSlotIntoView(target.slotKey);
+    },
+    [editMode, stanzas, readStanzaIdx, stanzaStartSlots, selectedSlot, scrollSlotIntoView]
+  );
+
   const selectedParsed = useMemo(
     () => (selectedSlot ? parseSlotKey(selectedSlot) : null),
     [selectedSlot]
   );
 
-  const selectedWordGraphemes = useMemo(() => {
-    if (!selectedParsed) return [];
-    const lineText = (lines[selectedParsed.lineIdx] || "").trim();
-    const words = lineText.split(/\s+/);
-    const word = words[selectedParsed.wordIdx] || "";
-    return splitWordIntoGraphemes(word);
-  }, [selectedParsed, lines]);
+  const canNudgeLeft = useMemo(() => {
+    if (!editMode || editorMode !== "visual" || !selectedSlot || !selectedParsed) {
+      return false;
+    }
+    if (!song.chords[selectedSlot]) return false;
+    const lineSlots = getLineSlots(selectedParsed.lineIdx);
+    return lineSlots.indexOf(selectedSlot) > 0;
+  }, [editMode, editorMode, selectedSlot, selectedParsed, song.chords, getLineSlots]);
 
-  const canNudgeLeft = Boolean(
-    editMode &&
-      editorMode === "visual" &&
-      selectedSlot &&
-      selectedParsed &&
-      song.chords[selectedSlot] &&
-      selectedParsed.graphemeIdx !== 0
+  const canNudgeRight = useMemo(() => {
+    if (!editMode || editorMode !== "visual" || !selectedSlot || !selectedParsed) {
+      return false;
+    }
+    if (!song.chords[selectedSlot]) return false;
+    const lineSlots = getLineSlots(selectedParsed.lineIdx);
+    const idx = lineSlots.indexOf(selectedSlot);
+    return idx >= 0 && idx < lineSlots.length - 1;
+  }, [editMode, editorMode, selectedSlot, selectedParsed, song.chords, getLineSlots]);
+
+  // Moves chord (or selection cursor) 1 grapheme left/right — smoothly across words on the same line!
+  const stepSelectedSlot = useCallback(
+    (dir: -1 | 1, moveChordIfPresent = true) => {
+      if (!selectedSlot || !selectedParsed) {
+        const firstSlot = allWordStartSlots[0];
+        if (firstSlot) {
+          setSelectedSlot(firstSlot);
+          scrollSlotIntoView(firstSlot);
+        }
+        return;
+      }
+      const lineSlots = getLineSlots(selectedParsed.lineIdx);
+      const currentIdx = lineSlots.indexOf(selectedSlot);
+      if (currentIdx === -1) return;
+      const targetIdx = currentIdx + dir;
+      if (targetIdx < 0 || targetIdx >= lineSlots.length) return;
+
+      const toKey = lineSlots[targetIdx];
+      const existingChord = song.chords[selectedSlot];
+
+      if (moveChordIfPresent && existingChord) {
+        onMoveChord(selectedSlot, toKey, existingChord);
+      }
+      setSelectedSlot(toKey);
+      scrollSlotIntoView(toKey);
+    },
+    [
+      selectedSlot,
+      selectedParsed,
+      allWordStartSlots,
+      getLineSlots,
+      song.chords,
+      onMoveChord,
+      scrollSlotIntoView,
+    ]
   );
 
-  const canNudgeRight = Boolean(
-    editMode &&
-      editorMode === "visual" &&
-      selectedSlot &&
-      selectedParsed &&
-      song.chords[selectedSlot] &&
-      selectedParsed.graphemeIdx !== "end"
+  const openInlineEditor = useCallback(
+    (slotKey: string, initialText?: string) => {
+      if (!editMode || editorMode !== "visual") return;
+      setSelectedSlot(slotKey);
+      setInlineEditSlot(slotKey);
+      setInlineDraft(
+        initialText !== undefined ? initialText : song.chords[slotKey] || ""
+      );
+    },
+    [editMode, editorMode, song.chords]
   );
 
-  const nudgeSelectedSlot = (dir: -1 | 1) => {
-    if (!selectedSlot || !selectedParsed) return;
-    const chord = song.chords[selectedSlot];
-    if (!chord) return;
-    const positions: Array<number | "end"> = [
-      ...selectedWordGraphemes.map((_, idx) => idx),
-      "end",
-    ];
-    const currentIdx = positions.indexOf(selectedParsed.graphemeIdx);
-    if (currentIdx === -1) return;
-    const nextIdx = currentIdx + dir;
-    if (nextIdx < 0 || nextIdx >= positions.length) return;
-    const toKey = formatSlotKey(
-      selectedParsed.lineIdx,
-      selectedParsed.wordIdx,
-      positions[nextIdx]
-    );
-    onMoveChord(selectedSlot, toKey, chord);
-    setSelectedSlot(toKey);
-  };
+  const commitInlineEditor = useCallback(
+    (opts?: { moveWordDir?: -1 | 1; jumpStanzaDir?: 1 | -1 }) => {
+      if (!inlineEditSlot) return;
+      const targetSlot = inlineEditSlot;
+      const cleaned = inlineDraft.trim();
+      onUpdateChord(targetSlot, cleaned);
+      setInlineEditSlot(null);
+      setInlineDraft("");
+
+      if (opts?.jumpStanzaDir) {
+        jumpToAdjacentStanza(opts.jumpStanzaDir);
+        return;
+      }
+
+      if (opts?.moveWordDir) {
+        const parsed = parseSlotKey(targetSlot);
+        if (parsed) {
+          const wordStartKey = formatSlotKey(parsed.lineIdx, parsed.wordIdx, 0);
+          const idx = allWordStartSlots.indexOf(wordStartKey);
+          const nextIdx = idx + opts.moveWordDir;
+          if (idx !== -1 && nextIdx >= 0 && nextIdx < allWordStartSlots.length) {
+            const nextKey = allWordStartSlots[nextIdx];
+            setSelectedSlot(nextKey);
+            scrollSlotIntoView(nextKey);
+            return;
+          }
+        }
+      }
+
+      setSelectedSlot(targetSlot);
+    },
+    [
+      inlineEditSlot,
+      inlineDraft,
+      onUpdateChord,
+      jumpToAdjacentStanza,
+      allWordStartSlots,
+      scrollSlotIntoView,
+    ]
+  );
+
+  // Global keyboard controls (Cmd/Ctrl+Enter next section, Undo/Redo, Arrows move chord, Type-to-Edit!)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const isMod = e.metaKey || e.ctrlKey;
+
+      // Cmd/Ctrl + Enter jumps to next section (Shift+Cmd/Ctrl+Enter -> previous section)
+      if (isMod && e.key === "Enter") {
+        if (editMode && editorMode === "bracket") return;
+        e.preventDefault();
+        if (inlineEditSlot) {
+          commitInlineEditor({ jumpStanzaDir: e.shiftKey ? -1 : 1 });
+        } else {
+          jumpToAdjacentStanza(e.shiftKey ? -1 : 1);
+        }
+        return;
+      }
+
+      if (!editMode || editorMode !== "visual") return;
+
+      // Undo / Redo
+      if (isMod && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        if (e.shiftKey) {
+          if (canRedo) onRedo();
+        } else if (canUndo) {
+          onUndo();
+        }
+        return;
+      }
+
+      // If typing inside an input/textarea/select, let it handle normal keys
+      if (isEditableInputFocused(e.target)) return;
+
+      // Escape clears selection
+      if (e.key === "Escape") {
+        if (activeBrush || eraserActive) {
+          setActiveBrush(null);
+          setEraserActive(false);
+        } else {
+          setSelectedSlot(null);
+        }
+        return;
+      }
+
+      // Arrow keys: Left/Right move chord (or cursor if Shift or empty slot)
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault();
+        stepSelectedSlot(e.key === "ArrowLeft" ? -1 : 1, !e.shiftKey);
+        return;
+      }
+
+      // Arrow Up/Down: move selection between lyric lines
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        e.preventDefault();
+        if (lyricLineIndices.length === 0) return;
+        if (!selectedParsed) {
+          const first = formatSlotKey(lyricLineIndices[0], 0, 0);
+          setSelectedSlot(first);
+          scrollSlotIntoView(first);
+          return;
+        }
+        const curLinePos = lyricLineIndices.indexOf(selectedParsed.lineIdx);
+        const nextLinePos =
+          curLinePos + (e.key === "ArrowUp" ? -1 : 1);
+        if (nextLinePos < 0 || nextLinePos >= lyricLineIndices.length) return;
+        const targetLineIdx = lyricLineIndices[nextLinePos];
+        const targetWords = (lines[targetLineIdx] || "").trim().split(/\s+/);
+        const targetWordIdx = Math.min(
+          selectedParsed.wordIdx,
+          Math.max(0, targetWords.length - 1)
+        );
+        const nextKey = formatSlotKey(targetLineIdx, targetWordIdx, 0);
+        setSelectedSlot(nextKey);
+        scrollSlotIntoView(nextKey);
+        return;
+      }
+
+      // Tab / Shift+Tab: jump across words
+      if (e.key === "Tab" && selectedParsed) {
+        e.preventDefault();
+        const wordStartKey = formatSlotKey(
+          selectedParsed.lineIdx,
+          selectedParsed.wordIdx,
+          0
+        );
+        const idx = allWordStartSlots.indexOf(wordStartKey);
+        const nextIdx = idx + (e.shiftKey ? -1 : 1);
+        if (idx !== -1 && nextIdx >= 0 && nextIdx < allWordStartSlots.length) {
+          const nextKey = allWordStartSlots[nextIdx];
+          setSelectedSlot(nextKey);
+          scrollSlotIntoView(nextKey);
+        }
+        return;
+      }
+
+      // Backspace / Delete: remove chord from selected slot
+      if (
+        (e.key === "Backspace" || e.key === "Delete") &&
+        selectedSlot &&
+        song.chords[selectedSlot]
+      ) {
+        e.preventDefault();
+        onUpdateChord(selectedSlot, "");
+        return;
+      }
+
+      // Enter: edit the selected badge inline
+      if (e.key === "Enter" && selectedSlot) {
+        e.preventDefault();
+        openInlineEditor(selectedSlot);
+        return;
+      }
+
+      // Just start typing a chord (a-g, A-G, #, b) on a selected badge to edit inline immediately!
+      if (
+        selectedSlot &&
+        !isMod &&
+        !e.altKey &&
+        e.key.length === 1 &&
+        /^[a-gA-G#]$/.test(e.key)
+      ) {
+        e.preventDefault();
+        const firstChar = /^[a-g]$/.test(e.key) ? e.key.toUpperCase() : e.key;
+        openInlineEditor(selectedSlot, firstChar);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [
+    editMode,
+    editorMode,
+    inlineEditSlot,
+    selectedSlot,
+    selectedParsed,
+    activeBrush,
+    eraserActive,
+    canUndo,
+    canRedo,
+    onUndo,
+    onRedo,
+    onUpdateChord,
+    song.chords,
+    lines,
+    lyricLineIndices,
+    allWordStartSlots,
+    jumpToAdjacentStanza,
+    stepSelectedSlot,
+    scrollSlotIntoView,
+    openInlineEditor,
+    commitInlineEditor,
+  ]);
 
   const handleBracketChange = (nextVal: string) => {
     setBracketDraft(nextVal);
@@ -253,6 +591,9 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
 
   const handleGraphemeTap = (slotKey: string) => {
     if (!editMode) return;
+    if (inlineEditSlot && inlineEditSlot !== slotKey) {
+      commitInlineEditor();
+    }
     if (eraserActive) {
       if (song.chords[slotKey]) {
         onUpdateChord(slotKey, "");
@@ -268,6 +609,35 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
     setSelectedSlot(slotKey);
   };
 
+  const findNearestSlotAtPoint = (x: number, y: number): string | null => {
+    const elements = document.elementsFromPoint(x, y);
+    for (const el of elements) {
+      if (el instanceof HTMLElement && el.dataset.graphemeSlot) {
+        return el.dataset.graphemeSlot;
+      }
+    }
+    if (!sheetRef.current) return null;
+    const candidates = sheetRef.current.querySelectorAll<HTMLElement>(
+      "[data-grapheme-slot]"
+    );
+    let bestKey: string | null = null;
+    let bestScore = Infinity;
+    for (const el of candidates) {
+      const rect = el.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dy = Math.abs(y - cy);
+      if (dy > 64) continue;
+      const dx = Math.abs(x - cx);
+      const score = dx + dy * 2.5;
+      if (score < bestScore) {
+        bestScore = score;
+        bestKey = el.dataset.graphemeSlot || null;
+      }
+    }
+    return bestKey;
+  };
+
   // Drag-to-slide chord badges across grapheme units using Pointer Events
   const handleChordPointerDown = (
     e: React.PointerEvent<HTMLSpanElement>,
@@ -275,7 +645,11 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
     chord: string
   ) => {
     if (!editMode) return;
+    e.preventDefault();
     e.stopPropagation();
+    if (inlineEditSlot && inlineEditSlot !== fromSlotKey) {
+      commitInlineEditor();
+    }
     if (eraserActive) {
       onUpdateChord(fromSlotKey, "");
       setSelectedSlot(null);
@@ -304,17 +678,10 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
       e.clientX - current.startX,
       e.clientY - current.startY
     );
-    const isDragging = current.dragging || dist > 5;
+    const isDragging = current.dragging || dist > 4;
     if (!isDragging) return;
 
-    const elements = document.elementsFromPoint(e.clientX, e.clientY);
-    let foundSlot: string | null = current.hoverSlotKey;
-    for (const el of elements) {
-      if (el instanceof HTMLElement && el.dataset.graphemeSlot) {
-        foundSlot = el.dataset.graphemeSlot;
-        break;
-      }
-    }
+    const foundSlot = findNearestSlotAtPoint(e.clientX, e.clientY) ?? current.hoverSlotKey;
     const updated: DragState = {
       ...current,
       dragging: true,
@@ -339,7 +706,6 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
       onMoveChord(current.fromSlotKey, current.hoverSlotKey, current.chord);
       setSelectedSlot(current.hoverSlotKey);
     } else if (!current.dragging && activeBrush) {
-      // Short tap on an existing chord while a brush is active replaces it
       onUpdateChord(current.fromSlotKey, activeBrush);
       setSelectedSlot(current.fromSlotKey);
     }
@@ -354,6 +720,46 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
         ? parseChordsAndLyrics(bracketDraft)
         : { lyrics: song.lyrics, chords: song.chords },
     [editorMode, bracketDraft, song.lyrics, song.chords]
+  );
+
+  const renderInlineInput = (slotKey: string) => (
+    <input
+      ref={inlineInputRef}
+      type="text"
+      className="inline-floating-chord-input"
+      value={inlineDraft}
+      maxLength={16}
+      autoComplete="off"
+      autoCorrect="off"
+      autoCapitalize="none"
+      spellCheck={false}
+      onClick={(e) => e.stopPropagation()}
+      onPointerDown={(e) => e.stopPropagation()}
+      onChange={(e) => setInlineDraft(e.target.value)}
+      onKeyDown={(e) => {
+        e.stopPropagation();
+        const isMod = e.metaKey || e.ctrlKey;
+        if (isMod && e.key === "Enter") {
+          e.preventDefault();
+          commitInlineEditor({ jumpStanzaDir: e.shiftKey ? -1 : 1 });
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          commitInlineEditor();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          setInlineEditSlot(null);
+          setInlineDraft("");
+        } else if (e.key === "Tab") {
+          e.preventDefault();
+          commitInlineEditor({ moveWordDir: e.shiftKey ? -1 : 1 });
+        }
+      }}
+      onBlur={() => {
+        if (inlineEditSlot === slotKey) {
+          commitInlineEditor();
+        }
+      }}
+    />
   );
 
   const renderSheetContent = (
@@ -389,9 +795,16 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
               return getWordChords(sheetChords, lIdx, wIdx, gCount).length > 0;
             });
           });
+          const isReadFocused = !editMode && readStanzaIdx === stanza.id;
 
           return (
-            <div key={stanza.id} className="stanza-block">
+            <div
+              key={stanza.id}
+              data-stanza-id={stanza.id}
+              className={`stanza-block ${
+                isReadFocused ? "read-stanza-focused" : ""
+              }`}
+            >
               {interactive && (
                 <div className="stanza-tools">
                   <span className="stanza-tool-label">{stanza.label}</span>
@@ -440,7 +853,7 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
 
               {stanza.lines.map(({ lineIdx, text }) => {
                 if (/^\[[^\]\[]+\]$/.test(text)) {
-                  if (interactive) return null; // section label already shown in stanza-tools
+                  if (interactive) return null;
                   return (
                     <div key={lineIdx} className="section-heading">
                       {text.slice(1, -1)}
@@ -497,6 +910,8 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
                                 : "";
                               const isSelected =
                                 interactive && selectedSlot === gSlotKey;
+                              const isInlineOpen =
+                                interactive && inlineEditSlot === gSlotKey;
                               const isDropHover =
                                 interactive &&
                                 dragState?.dragging &&
@@ -516,8 +931,15 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
                                     e.stopPropagation();
                                     handleGraphemeTap(gSlotKey);
                                   }}
+                                  onDoubleClick={(e) => {
+                                    if (!interactive) return;
+                                    e.stopPropagation();
+                                    openInlineEditor(gSlotKey);
+                                  }}
                                 >
-                                  {chordVal && (
+                                  {isInlineOpen ? (
+                                    renderInlineInput(gSlotKey)
+                                  ) : chordVal ? (
                                     <span
                                       className={`chord-anchor-float ${
                                         interactive ? "editable draggable" : ""
@@ -538,11 +960,17 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
                                       onPointerMove={handleChordPointerMove}
                                       onPointerUp={handleChordPointerUp}
                                       onPointerCancel={handleChordPointerUp}
+                                      onDoubleClick={(e) => {
+                                        if (!interactive) return;
+                                        e.stopPropagation();
+                                        openInlineEditor(gSlotKey);
+                                      }}
                                     >
                                       {chordVal}
                                     </span>
-                                  )}
+                                  ) : null}
                                   {interactive &&
+                                    !isInlineOpen &&
                                     !chordVal &&
                                     gIdx === 0 &&
                                     wordChords.length === 0 && (
@@ -571,6 +999,8 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
                                 : "";
                               const isEndSelected =
                                 interactive && selectedSlot === endSlotKey;
+                              const isEndInlineOpen =
+                                interactive && inlineEditSlot === endSlotKey;
                               const isEndDropHover =
                                 interactive &&
                                 dragState?.dragging &&
@@ -590,8 +1020,15 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
                                     e.stopPropagation();
                                     handleGraphemeTap(endSlotKey);
                                   }}
+                                  onDoubleClick={(e) => {
+                                    if (!interactive) return;
+                                    e.stopPropagation();
+                                    openInlineEditor(endSlotKey);
+                                  }}
                                 >
-                                  {endChord && (
+                                  {isEndInlineOpen ? (
+                                    renderInlineInput(endSlotKey)
+                                  ) : endChord ? (
                                     <span
                                       className={`chord-anchor-float ${
                                         interactive ? "editable draggable" : ""
@@ -612,10 +1049,15 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
                                       onPointerMove={handleChordPointerMove}
                                       onPointerUp={handleChordPointerUp}
                                       onPointerCancel={handleChordPointerUp}
+                                      onDoubleClick={(e) => {
+                                        if (!interactive) return;
+                                        e.stopPropagation();
+                                        openInlineEditor(endSlotKey);
+                                      }}
                                     >
                                       {endChord}
                                     </span>
-                                  )}
+                                  ) : null}
                                 </span>
                               );
                             })()}
@@ -683,8 +1125,11 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
         <>
           {stanzas.length > 0 && (
             <p className="editor-inline-tip">
-              Pick a chord in the dock below and tap any letter to stamp it, or
-              drag any chord badge left/right to slide it cleanly.
+              Select a badge and use <strong>← / →</strong> to move chords,{" "}
+              <strong>just type</strong> to edit inline,{" "}
+              <strong>Tab</strong> for next word,{" "}
+              <strong>⌘/Ctrl+Enter</strong> for next section, or{" "}
+              <strong>Backspace</strong> to delete.
             </p>
           )}
           {renderSheetContent(song.lyrics, song.chords, true)}
@@ -696,6 +1141,7 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
         diatonicPalette={diatonicPalette}
         editorMode={editorMode}
         onChangeEditorMode={(nextMode) => {
+          if (inlineEditSlot) commitInlineEditor();
           if (nextMode === "visual" && editorMode === "bracket") {
             commitBracketDraft(false);
           } else if (nextMode === "bracket" && editorMode === "visual") {
@@ -733,13 +1179,16 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
         }}
         canNudgeLeft={canNudgeLeft}
         canNudgeRight={canNudgeRight}
-        onNudgeLeft={() => nudgeSelectedSlot(-1)}
-        onNudgeRight={() => nudgeSelectedSlot(1)}
+        onNudgeLeft={() => stepSelectedSlot(-1, true)}
+        onNudgeRight={() => stepSelectedSlot(1, true)}
         canUndo={canUndo}
         canRedo={canRedo}
         onUndo={onUndo}
         onRedo={onRedo}
-        onDone={() => commitBracketDraft(true)}
+        onDone={() => {
+          if (inlineEditSlot) commitInlineEditor();
+          commitBracketDraft(true);
+        }}
       />
     </div>
   );

@@ -2237,3 +2237,29 @@ select:focus-visible {
   color: var(--ink-secondary);
   white-space: nowrap;
 }
+
+/* Inline floating chord input (type directly on any selected badge) */
+.inline-floating-chord-input {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  z-index: 30;
+  margin-bottom: 2px;
+  width: 72px;
+  min-height: calc(var(--chord-size) + 8px);
+  padding: 1px 6px;
+  border-radius: 3px;
+  border: 2px solid var(--blue);
+  background: var(--surface);
+  color: var(--chord);
+  font-family: var(--font-mono);
+  font-size: var(--chord-size);
+  font-weight: 700;
+  outline: none;
+  box-shadow: var(--shadow-sm);
+}
+
+.stanza-block.read-stanza-focused {
+  border-left: 4px solid var(--yellow);
+  padding-left: 10px;
+}
