@@ -980,10 +980,9 @@ select:focus-visible {
 
 .paper-header {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
   padding-bottom: 14px;
   border-bottom: 2px solid var(--border-grid);
 }
@@ -1032,6 +1031,7 @@ select:focus-visible {
 .paper-meta-strip {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 8px;
   flex-wrap: wrap;
 }
@@ -1044,7 +1044,8 @@ select:focus-visible {
   border: 1.5px solid var(--border-grid);
   border-radius: var(--radius-sm);
   background: var(--surface-alt);
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
 }
 
 .transpose-label {
