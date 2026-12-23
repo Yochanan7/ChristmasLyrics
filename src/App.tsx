@@ -51,6 +51,8 @@ export const App: React.FC = () => {
     setDisplayPrefs,
     transposeMap,
     setTransposeMap,
+    capoMap,
+    setCapoMap,
   } = useSongbookState();
 
   const sortedCategories = useMemo(() => {
@@ -94,6 +96,12 @@ export const App: React.FC = () => {
     typeof window !== "undefined" ? window.innerWidth >= 768 : true
   );
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [undoStack, setUndoStack] = useState<
+    Array<{ lyrics: string; chords: Record<string, string> }>
+  >([]);
+  const [redoStack, setRedoStack] = useState<
+    Array<{ lyrics: string; chords: Record<string, string> }>
+  >([]);
 
   // Modals
   const [adminUnlockOpen, setAdminUnlockOpen] = useState(false);
@@ -195,6 +203,8 @@ export const App: React.FC = () => {
     (songId: string | null) => {
       setSelectedSongId(songId);
       setEditChordsMode(false);
+      setUndoStack([]);
+      setRedoStack([]);
       if (songId && typeof window !== "undefined" && window.innerWidth < 768) {
         setSettingsExpanded(false);
       }
@@ -525,22 +535,29 @@ export const App: React.FC = () => {
     if (res.error) showToast(res.error);
   };
 
-  const handleUpdateChord = async (
+  const pushUndoSnapshot = (existing: Song) => {
+    setUndoStack((prev) => [
+      ...prev.slice(-29),
+      { lyrics: existing.lyrics, chords: { ...existing.chords } },
+    ]);
+    setRedoStack([]);
+  };
+
+  const applySongChordsChange = async (
     songId: string,
-    slotKey: string,
-    chord: string
+    nextLyrics: string,
+    nextChords: Record<string, string>,
+    recordUndo = true
   ) => {
     if (!isAdmin) return;
     const existing = state.songs.find((s) => s.id === songId);
     if (!existing) return;
-    const nextChords = { ...existing.chords };
-    if (chord) {
-      nextChords[slotKey] = chord;
-    } else {
-      delete nextChords[slotKey];
+    if (recordUndo) {
+      pushUndoSnapshot(existing);
     }
     const updated: Song = {
       ...existing,
+      lyrics: nextLyrics,
       chords: nextChords,
       updatedAt: Date.now(),
     };
@@ -552,13 +569,28 @@ export const App: React.FC = () => {
     if (res.error) showToast(res.error);
   };
 
+  const handleUpdateChord = async (
+    songId: string,
+    slotKey: string,
+    chord: string
+  ) => {
+    const existing = state.songs.find((s) => s.id === songId);
+    if (!existing) return;
+    const nextChords = { ...existing.chords };
+    if (chord) {
+      nextChords[slotKey] = chord;
+    } else {
+      delete nextChords[slotKey];
+    }
+    await applySongChordsChange(songId, existing.lyrics, nextChords);
+  };
+
   const handleMoveChord = async (
     songId: string,
     fromSlotKey: string,
     toSlotKey: string,
     chord: string
   ) => {
-    if (!isAdmin) return;
     const existing = state.songs.find((s) => s.id === songId);
     if (!existing) return;
     const nextChords = { ...existing.chords };
@@ -566,17 +598,61 @@ export const App: React.FC = () => {
     if (chord) {
       nextChords[toSlotKey] = chord;
     }
-    const updated: Song = {
-      ...existing,
-      chords: nextChords,
-      updatedAt: Date.now(),
-    };
-    setState((prev) => ({
-      ...prev,
-      songs: prev.songs.map((s) => (s.id === songId ? updated : s)),
-    }));
-    const res = await pushAdminMutation({ type: "saveSong", song: updated });
-    if (res.error) showToast(res.error);
+    await applySongChordsChange(songId, existing.lyrics, nextChords);
+  };
+
+  const handleReplaceChords = async (
+    songId: string,
+    nextChords: Record<string, string>
+  ) => {
+    const existing = state.songs.find((s) => s.id === songId);
+    if (!existing) return;
+    await applySongChordsChange(songId, existing.lyrics, nextChords);
+  };
+
+  const handleApplyBracketEdit = async (
+    songId: string,
+    nextLyrics: string,
+    nextChords: Record<string, string>
+  ) => {
+    await applySongChordsChange(songId, nextLyrics, nextChords);
+    showToast("Bracket chord changes applied");
+  };
+
+  const handleUndo = async () => {
+    if (!effectiveSongId || undoStack.length === 0) return;
+    const existing = state.songs.find((s) => s.id === effectiveSongId);
+    if (!existing) return;
+    const previous = undoStack[undoStack.length - 1];
+    setUndoStack((prev) => prev.slice(0, -1));
+    setRedoStack((prev) => [
+      ...prev.slice(-29),
+      { lyrics: existing.lyrics, chords: { ...existing.chords } },
+    ]);
+    await applySongChordsChange(
+      effectiveSongId,
+      previous.lyrics,
+      previous.chords,
+      false
+    );
+  };
+
+  const handleRedo = async () => {
+    if (!effectiveSongId || redoStack.length === 0) return;
+    const existing = state.songs.find((s) => s.id === effectiveSongId);
+    if (!existing) return;
+    const next = redoStack[redoStack.length - 1];
+    setRedoStack((prev) => prev.slice(0, -1));
+    setUndoStack((prev) => [
+      ...prev.slice(-29),
+      { lyrics: existing.lyrics, chords: { ...existing.chords } },
+    ]);
+    await applySongChordsChange(
+      effectiveSongId,
+      next.lyrics,
+      next.chords,
+      false
+    );
   };
 
   const handleTransposeTemp = (songId: string, delta: number) => {
@@ -591,8 +667,38 @@ export const App: React.FC = () => {
     });
   };
 
+  const handleSetTransposeTemp = (songId: string, steps: number) => {
+    setTransposeMap((prev) => {
+      const norm = steps % 12;
+      if (norm === 0) {
+        const copy = { ...prev };
+        delete copy[songId];
+        return copy;
+      }
+      return { ...prev, [songId]: norm };
+    });
+  };
+
+  const handleSetCapoFret = (songId: string, fret: number) => {
+    setCapoMap((prev) => {
+      if (fret <= 0) {
+        if (!(songId in prev)) return prev;
+        const copy = { ...prev };
+        delete copy[songId];
+        return copy;
+      }
+      return { ...prev, [songId]: Math.min(9, fret) };
+    });
+  };
+
   const handleResetTransposeTemp = (songId: string) => {
     setTransposeMap((prev) => {
+      if (!(songId in prev)) return prev;
+      const copy = { ...prev };
+      delete copy[songId];
+      return copy;
+    });
+    setCapoMap((prev) => {
       if (!(songId in prev)) return prev;
       const copy = { ...prev };
       delete copy[songId];
@@ -611,7 +717,8 @@ export const App: React.FC = () => {
     const { key: newKey, chords: newChords } = transposeChordsMap(
       existing.chords,
       semitones,
-      existing.key
+      existing.key,
+      displayPrefs.accidentalPref || "auto"
     );
     const updated: Song = {
       ...existing,
@@ -707,7 +814,11 @@ export const App: React.FC = () => {
     selectedSongId || activeCategorySongs[0]?.id || null;
 
   return (
-    <div className={`app-shell ${isFullscreen ? "is-fullscreen" : ""}`}>
+    <div
+      className={`app-shell ${isFullscreen ? "is-fullscreen" : ""} ${
+        isAdmin && editChordsMode ? "has-chord-dock" : ""
+      }`}
+    >
       {!isFullscreen && (
         <GlobalToolbar
           view={view}
@@ -789,7 +900,12 @@ export const App: React.FC = () => {
           transposeSteps={
             effectiveSongId ? transposeMap[effectiveSongId] || 0 : 0
           }
+          capoFret={effectiveSongId ? capoMap[effectiveSongId] || 0 : 0}
           editChordsMode={editChordsMode}
+          canUndo={undoStack.length > 0}
+          canRedo={redoStack.length > 0}
+          onUndo={handleUndo}
+          onRedo={handleRedo}
           onToggleEditChords={() => {
             if (!displayPrefs.showChords) {
               setDisplayPrefs((prev) => ({ ...prev, showChords: true }));
@@ -811,7 +927,11 @@ export const App: React.FC = () => {
           onUpdateSongField={handleUpdateSongField}
           onUpdateChord={handleUpdateChord}
           onMoveChord={handleMoveChord}
+          onReplaceChords={handleReplaceChords}
+          onApplyBracketEdit={handleApplyBracketEdit}
           onTransposeTemp={handleTransposeTemp}
+          onSetTransposeTemp={handleSetTransposeTemp}
+          onSetCapoFret={handleSetCapoFret}
           onResetTransposeTemp={handleResetTransposeTemp}
           onCommitTransposeAdmin={handleCommitTransposeAdmin}
           onMoveSong={handleMoveSong}

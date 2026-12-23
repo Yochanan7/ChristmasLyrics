@@ -1805,3 +1805,391 @@ select:focus-visible {
     width: 44px;
   }
 }
+
+/* ==========================================================================
+   DIRECT KEY PICKER, CAPO CALCULATOR & SPELLING TOGGLE
+   ========================================================================== */
+
+.capo-shape-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: var(--yellow);
+  color: var(--yellow-ink);
+  border: 1.5px solid var(--border-grid);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.transpose-select-wrap {
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid var(--border-grid);
+  border-radius: 3px;
+  background: var(--surface);
+  overflow: hidden;
+  height: 30px;
+}
+
+.transpose-tag {
+  padding: 0 6px;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface-alt);
+  border-right: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.transpose-select {
+  border: none;
+  background: transparent;
+  padding: 0 6px;
+  height: 100%;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  outline: none;
+}
+
+.spelling-toggle {
+  display: inline-flex;
+  border: 1.5px solid var(--border-grid);
+  border-radius: 3px;
+  overflow: hidden;
+  height: 30px;
+}
+
+.spelling-btn {
+  border: none;
+  border-right: 1px solid var(--border-subtle);
+  background: var(--surface);
+  color: var(--ink-secondary);
+  padding: 0 7px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.spelling-btn:last-child {
+  border-right: none;
+}
+
+.spelling-btn.active {
+  background: var(--blue);
+  color: var(--blue-ink);
+}
+
+/* ==========================================================================
+   STICKY BOTTOM CHORD DOCK, DRAG-TO-SLIDE, STANZA COPY & BRACKET EDITOR
+   ========================================================================== */
+
+.setlist-screen.is-chord-editing .paper-stage {
+  padding-bottom: 185px;
+}
+
+.editor-inline-tip {
+  margin: 0 0 14px;
+  padding: 8px 12px;
+  border-left: 4px solid var(--blue);
+  background: var(--blue-tint);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.stanza-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed var(--border-subtle);
+}
+
+.stanza-tool-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-secondary);
+}
+
+.stanza-tool-btns {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.stanza-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border: 1px solid var(--border-grid);
+  border-radius: 3px;
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.stanza-mini-btn:hover:not(:disabled) {
+  background: var(--surface-alt);
+}
+
+.stanza-mini-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.stanza-mini-btn.paste-btn {
+  background: var(--yellow);
+  color: var(--yellow-ink);
+}
+
+.chord-anchor-float.draggable {
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.chord-anchor-float.is-dragging {
+  cursor: grabbing;
+  opacity: 0.7;
+  transform: scale(1.08);
+  background: var(--yellow);
+  color: var(--yellow-ink);
+  border-color: var(--border-grid);
+  z-index: 20;
+}
+
+.grapheme-unit.drop-target {
+  background: var(--yellow);
+  color: var(--yellow-ink);
+  box-shadow: 0 -2px 0 var(--red) inset;
+}
+
+.sheet-body.brush-cursor .grapheme-unit:hover {
+  background: var(--blue-tint);
+}
+
+.sheet-body.eraser-cursor .chord-anchor-float.editable:hover {
+  background: var(--red);
+  color: var(--red-ink);
+  border-color: var(--border-grid);
+}
+
+.sticky-chord-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 150;
+  background: var(--surface);
+  border-top: 3px solid var(--border-grid);
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.12);
+}
+
+.dock-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 8px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dock-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dock-mode-tabs,
+.dock-actions-right,
+.dock-palette {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.dock-status-hint {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.dock-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.dock-badge.badge-brush {
+  background: var(--blue-tint);
+  color: var(--blue);
+  border: 1px solid var(--blue);
+}
+
+.dock-badge.badge-eraser {
+  background: var(--red-tint);
+  color: var(--red);
+  border: 1px solid var(--red);
+}
+
+.dock-chord-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 36px;
+  height: 32px;
+  padding: 0 9px;
+  border: 1.5px solid var(--border-grid);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dock-chord-chip:hover {
+  background: var(--surface-hover);
+}
+
+.dock-chord-chip.active {
+  background: var(--blue);
+  color: var(--blue-ink);
+  border-color: var(--border-grid);
+}
+
+.dock-chord-chip.eraser-chip.active {
+  background: var(--red);
+  color: var(--red-ink);
+}
+
+.dock-custom-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dock-custom-input {
+  width: 142px;
+  height: 32px;
+  padding: 2px 8px;
+  border: 1.5px solid var(--border-grid);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  outline: none;
+}
+
+.dock-custom-input:focus {
+  border-color: var(--blue);
+}
+
+/* Bracket Text Split Editor */
+.bracket-split-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+}
+
+.bracket-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.bracket-pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bracket-textarea {
+  width: 100%;
+  min-height: 340px;
+  padding: 12px;
+  border: 2px solid var(--border-grid);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.75;
+  resize: vertical;
+  outline: none;
+}
+
+.bracket-textarea:focus {
+  border-color: var(--blue);
+}
+
+.bracket-preview-box {
+  min-height: 340px;
+  padding: 14px;
+  border: 2px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  overflow-x: hidden;
+}
+
+@media (max-width: 900px) {
+  .bracket-split-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bracket-textarea,
+  .bracket-preview-box {
+    min-height: 220px;
+  }
+  .setlist-screen.is-chord-editing .paper-stage {
+    padding-bottom: 240px;
+  }
+}
+
+@media (max-width: 540px) {
+  .dock-inner {
+    padding: 6px 10px;
+    gap: 6px;
+  }
+  .dock-status-hint {
+    display: none;
+  }
+  .dock-custom-input {
+    width: 118px;
+  }
+}
+
+.app-shell.has-chord-dock .toast {
+  bottom: 108px;
+}
+
+@media (max-width: 540px) {
+  .app-shell.has-chord-dock .toast {
+    bottom: 216px;
+  }
+}

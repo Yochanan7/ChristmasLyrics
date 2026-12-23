@@ -40,10 +40,13 @@ export interface SongbookState {
 
 export type SongViewMode = "chords" | "notes";
 
+export type AccidentalPref = "auto" | "sharp" | "flat";
+
 export interface DisplayPreferences {
   lyricSize: number;
   chordSize: number;
   showChords: boolean;
   theme: "paper" | "dark";
   columns: 1 | 2;
+  accidentalPref: AccidentalPref;
 }

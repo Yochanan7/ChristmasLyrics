@@ -4,11 +4,13 @@ import {
   AdminSession,
   clearAdminSession,
   loadAdminSession,
+  loadCapoMap,
   loadDisplayPreferences,
   loadSongbookState,
   loadTransposeMap,
   normalizeSongbookState,
   saveAdminSession,
+  saveCapoMap,
   saveDisplayPreferences,
   saveSongbookState,
   saveTransposeMap,
@@ -37,6 +39,9 @@ export function useSongbookState() {
   const [transposeMap, setTransposeMap] = useState<Record<string, number>>(() =>
     loadTransposeMap()
   );
+  const [capoMap, setCapoMap] = useState<Record<string, number>>(() =>
+    loadCapoMap()
+  );
 
   useEffect(() => {
     saveSongbookState(state);
@@ -50,6 +55,10 @@ export function useSongbookState() {
   useEffect(() => {
     saveTransposeMap(transposeMap);
   }, [transposeMap]);
+
+  useEffect(() => {
+    saveCapoMap(capoMap);
+  }, [capoMap]);
 
   const syncFromCloud = useCallback(async () => {
     if (typeof navigator !== "undefined" && !navigator.onLine) {
@@ -236,5 +245,7 @@ export function useSongbookState() {
     setDisplayPrefs,
     transposeMap,
     setTransposeMap,
+    capoMap,
+    setCapoMap,
   };
 }

@@ -16,8 +16,21 @@ import {
   Save,
   Search,
 } from "lucide-react";
-import { Category, DisplayPreferences, Song, SongViewMode } from "../types";
-import { transposeChordsMap, transposeKey } from "../utils/chords";
+import {
+  AccidentalPref,
+  Category,
+  DisplayPreferences,
+  Song,
+  SongViewMode,
+} from "../types";
+import {
+  computeEffectiveTranspose,
+  getAllKeysForMode,
+  getSemitoneDiff,
+  isMinorKey,
+  transposeChordsMap,
+  transposeKey,
+} from "../utils/chords";
 import { formatSongForCopy } from "../utils/chordParser";
 import { EditableChordSheet } from "./EditableChordSheet";
 
@@ -32,7 +45,12 @@ interface CategorySongsViewProps {
   onExitFullscreen: () => void;
   displayPrefs: DisplayPreferences;
   transposeSteps: number;
+  capoFret: number;
   editChordsMode: boolean;
+  canUndo: boolean;
+  canRedo: boolean;
+  onUndo: () => void;
+  onRedo: () => void;
   onToggleEditChords: () => void;
   onUpdateDisplayPrefs: (patch: Partial<DisplayPreferences>) => void;
   onSelectSong: (songId: string | null) => void;
@@ -49,7 +67,15 @@ interface CategorySongsViewProps {
     toSlotKey: string,
     chord: string
   ) => void;
+  onReplaceChords: (songId: string, nextChords: Record<string, string>) => void;
+  onApplyBracketEdit: (
+    songId: string,
+    nextLyrics: string,
+    nextChords: Record<string, string>
+  ) => void;
   onTransposeTemp: (songId: string, delta: number) => void;
+  onSetTransposeTemp: (songId: string, steps: number) => void;
+  onSetCapoFret: (songId: string, fret: number) => void;
   onResetTransposeTemp: (songId: string) => void;
   onCommitTransposeAdmin: (songId: string, semitones: number) => void;
   onMoveSong: (songId: string, newCategoryId: string) => void;
@@ -68,7 +94,12 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
   onExitFullscreen,
   displayPrefs,
   transposeSteps,
+  capoFret,
   editChordsMode,
+  canUndo,
+  canRedo,
+  onUndo,
+  onRedo,
   onToggleEditChords,
   onUpdateDisplayPrefs,
   onSelectSong,
@@ -80,7 +111,11 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
   onUpdateSongField,
   onUpdateChord,
   onMoveChord,
+  onReplaceChords,
+  onApplyBracketEdit,
   onTransposeTemp,
+  onSetTransposeTemp,
+  onSetCapoFret,
   onResetTransposeTemp,
   onCommitTransposeAdmin,
   onMoveSong,
@@ -126,6 +161,13 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
       ? filteredSongs[activeIndex + 1]
       : null;
 
+  const accidentalPref: AccidentalPref = displayPrefs.accidentalPref || "auto";
+  const effectiveTranspose = computeEffectiveTranspose(transposeSteps, capoFret);
+
+  const soundingKey = activeSong
+    ? transposeKey(activeSong.key, transposeSteps, accidentalPref)
+    : "";
+
   const transposed = useMemo(() => {
     if (!activeSong) {
       return { key: "", chords: {} as Record<string, string> };
@@ -133,14 +175,36 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
     if (isAdmin && editChordsMode) {
       return { key: activeSong.key, chords: activeSong.chords };
     }
-    return transposeChordsMap(activeSong.chords, transposeSteps, activeSong.key);
-  }, [activeSong, transposeSteps, isAdmin, editChordsMode]);
+    return transposeChordsMap(
+      activeSong.chords,
+      effectiveTranspose,
+      activeSong.key,
+      accidentalPref
+    );
+  }, [activeSong, effectiveTranspose, accidentalPref, isAdmin, editChordsMode]);
 
   const displayKey = activeSong
     ? isAdmin && editChordsMode
       ? activeSong.key
-      : transposeKey(activeSong.key, transposeSteps)
+      : transposed.key
     : "";
+
+  const availableKeys = useMemo(() => {
+    if (!activeSong?.key) return getAllKeysForMode(false);
+    return getAllKeysForMode(isMinorKey(activeSong.key));
+  }, [activeSong?.key]);
+
+  const selectedKeyOption = useMemo(() => {
+    if (!soundingKey) return "";
+    const exact = availableKeys.find((k) => k === soundingKey);
+    if (exact) return exact;
+    return (
+      availableKeys.find((k) => getSemitoneDiff(soundingKey, k) === 0) ||
+      availableKeys[0]
+    );
+  }, [soundingKey, availableKeys]);
+
+  const hasKeyOrCapoChange = transposeSteps !== 0 || capoFret > 0;
 
   const handleCopyLyrics = async () => {
     if (!activeSong) return;
@@ -149,7 +213,7 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
         activeSong.shortLabel
           ? `${activeSong.shortLabel} (${activeSong.title})`
           : activeSong.title
-      }`,
+      }${capoFret > 0 ? ` [Capo ${capoFret}]` : ""}`,
       activeSong.lyrics,
       transposed.chords,
       displayPrefs.showChords
@@ -171,7 +235,11 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
 
   if (isFullscreen && activeSong) {
     return (
-      <div className="fullscreen-stage" role="region" aria-label="Full screen chords and lyrics">
+      <div
+        className="fullscreen-stage"
+        role="region"
+        aria-label="Full screen chords and lyrics"
+      >
         <button
           type="button"
           className="btn btn-secondary fullscreen-exit-btn"
@@ -192,8 +260,15 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
             columns={displayPrefs.columns}
             lyricSize={displayPrefs.lyricSize}
             chordSize={displayPrefs.chordSize}
+            canUndo={false}
+            canRedo={false}
+            onUndo={() => {}}
+            onRedo={() => {}}
+            onExitEditMode={() => {}}
             onUpdateChord={() => {}}
             onMoveChord={() => {}}
+            onReplaceChords={() => {}}
+            onApplyBracketEdit={() => {}}
           />
         </div>
       </div>
@@ -204,7 +279,7 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
     <div
       className={`setlist-screen ${
         selectedSongId ? "has-selection" : "list-view"
-      }`}
+      } ${isAdmin && editChordsMode ? "is-chord-editing" : ""}`}
     >
       <div
         className={`paper-workspace with-sidebar ${
@@ -363,6 +438,11 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
                       {activeSong.type && (
                         <span className="meta-pill">{activeSong.type}</span>
                       )}
+                      {capoFret > 0 && displayKey && (
+                        <span className="capo-shape-badge">
+                          Capo {capoFret} · Play {displayKey}
+                        </span>
+                      )}
                     </div>
                     <h1 className="paper-song-title">
                       {activeSong.shortLabel || activeSong.title}
@@ -382,20 +462,29 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
                   </div>
 
                   <div className="paper-meta-strip">
-                    <div className="transpose-box" aria-label="Transpose chords">
-                      <span className="transpose-label">
-                        Key: <strong>{displayKey || "—"}</strong>
-                        {transposeSteps !== 0 && activeSong.key && (
-                          <span className="transpose-offset">
-                            {" "}
-                            (
-                            {transposeSteps > 0
-                              ? `+${transposeSteps}`
-                              : transposeSteps}{" "}
-                            from {activeSong.key})
-                          </span>
-                        )}
-                      </span>
+                    <div className="transpose-box" aria-label="Key, transpose, and capo controls">
+                      <label className="transpose-select-wrap">
+                        <span className="transpose-tag">Key</span>
+                        <select
+                          aria-label="Select target key"
+                          className="transpose-select"
+                          value={selectedKeyOption}
+                          disabled={!activeSong.key}
+                          onChange={(e) => {
+                            const target = e.target.value;
+                            const diff = getSemitoneDiff(activeSong.key, target);
+                            onSetTransposeTemp(activeSong.id, diff);
+                          }}
+                        >
+                          {!activeSong.key && <option value="">—</option>}
+                          {availableKeys.map((k) => (
+                            <option key={k} value={k}>
+                              {k}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+
                       <div className="transpose-btns">
                         <button
                           type="button"
@@ -413,33 +502,85 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
                         >
                           +1
                         </button>
-                        {transposeSteps !== 0 && (
-                          <button
-                            type="button"
-                            className="btn btn-secondary btn-sm"
-                            onClick={() => onResetTransposeTemp(activeSong.id)}
-                            title="Reset to original key"
-                          >
-                            <RotateCcw size={13} />
-                          </button>
-                        )}
-                        {isAdmin && transposeSteps !== 0 && (
-                          <button
-                            type="button"
-                            className="btn btn-blue btn-sm"
-                            onClick={() =>
-                              onCommitTransposeAdmin(
-                                activeSong.id,
-                                transposeSteps
-                              )
-                            }
-                            title="Save transposed key & chords permanently for everyone"
-                          >
-                            <Save size={13} />
-                            <span>Save Key</span>
-                          </button>
-                        )}
                       </div>
+
+                      <label className="transpose-select-wrap">
+                        <span className="transpose-tag">Capo</span>
+                        <select
+                          aria-label="Select capo fret"
+                          className="transpose-select"
+                          value={capoFret}
+                          onChange={(e) =>
+                            onSetCapoFret(
+                              activeSong.id,
+                              Number.parseInt(e.target.value, 10) || 0
+                            )
+                          }
+                        >
+                          <option value={0}>Off</option>
+                          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((fret) => (
+                            <option key={fret} value={fret}>
+                              Fret {fret}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+
+                      <div
+                        className="spelling-toggle"
+                        role="group"
+                        aria-label="Chord accidental spelling"
+                      >
+                        {(
+                          [
+                            { id: "auto", label: "Auto" },
+                            { id: "sharp", label: "♯" },
+                            { id: "flat", label: "♭" },
+                          ] as const
+                        ).map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            className={`spelling-btn ${
+                              accidentalPref === opt.id ? "active" : ""
+                            }`}
+                            onClick={() =>
+                              onUpdateDisplayPrefs({ accidentalPref: opt.id })
+                            }
+                            title={`Spell accidentals as ${opt.id}`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      {hasKeyOrCapoChange && (
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => onResetTransposeTemp(activeSong.id)}
+                          title="Reset key and capo to original"
+                        >
+                          <RotateCcw size={13} />
+                        </button>
+                      )}
+
+                      {isAdmin && transposeSteps !== 0 && (
+                        <button
+                          type="button"
+                          className="btn btn-blue btn-sm"
+                          onClick={() =>
+                            onCommitTransposeAdmin(
+                              activeSong.id,
+                              transposeSteps
+                            )
+                          }
+                          title="Save sounding key & chords permanently for everyone"
+                        >
+                          <Save size={13} />
+                          <span>Save Key</span>
+                        </button>
+                      )}
                     </div>
 
                     {isAdmin ? (
@@ -472,33 +613,13 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
                             }
                           />
                         </label>
-                        <label className="paper-meta-chip">
-                          <span>Capo</span>
-                          <input
-                            type="text"
-                            value={activeSong.capo}
-                            maxLength={14}
-                            onChange={(e) =>
-                              onUpdateSongField(activeSong.id, {
-                                capo: e.target.value,
-                              })
-                            }
-                          />
-                        </label>
                       </>
                     ) : (
-                      <>
-                        {activeSong.beat && (
-                          <span className="paper-meta-chip">
-                            Beat: <strong>{activeSong.beat}</strong>
-                          </span>
-                        )}
-                        {activeSong.capo && activeSong.capo !== "None" && (
-                          <span className="paper-meta-chip">
-                            Capo: <strong>{activeSong.capo}</strong>
-                          </span>
-                        )}
-                      </>
+                      activeSong.beat && (
+                        <span className="paper-meta-chip">
+                          Beat: <strong>{activeSong.beat}</strong>
+                        </span>
+                      )
                     )}
                   </div>
                 </div>
@@ -643,12 +764,24 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
                     columns={displayPrefs.columns}
                     lyricSize={displayPrefs.lyricSize}
                     chordSize={displayPrefs.chordSize}
+                    canUndo={canUndo}
+                    canRedo={canRedo}
+                    onUndo={onUndo}
+                    onRedo={onRedo}
+                    onExitEditMode={onToggleEditChords}
                     onUpdateChord={(slotKey, chord) =>
                       onUpdateChord(activeSong.id, slotKey, chord)
                     }
                     onMoveChord={(fromSlot, toSlot, chord) =>
                       onMoveChord(activeSong.id, fromSlot, toSlot, chord)
                     }
+                    onReplaceChords={(nextChords) =>
+                      onReplaceChords(activeSong.id, nextChords)
+                    }
+                    onApplyBracketEdit={(nextLyrics, nextChords) =>
+                      onApplyBracketEdit(activeSong.id, nextLyrics, nextChords)
+                    }
+                    onNotify={onNotify}
                   />
                 )}
 

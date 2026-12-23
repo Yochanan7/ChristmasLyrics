@@ -368,3 +368,106 @@ export function formatSongForCopy(
 ): string {
   return `${title}\n\n${formatLyrics(lyrics, chords, includeChords)}`;
 }
+
+/**
+ * Losslessly serializes clean lyrics + grapheme chord map back into inline
+ * bracket text (e.g. "[D]अर्द्ध [G]निशामा सु[A7]सन्देश") for the live Bracket Text editor.
+ */
+export function serializeToBracketText(
+  lyrics: string,
+  chords: Record<string, string>
+): string {
+  const lines = lyrics.replace(/\r\n/g, "\n").split("\n");
+  return lines
+    .map((rawLine, lineIdx) => {
+      const trimmed = rawLine.trim();
+      if (!trimmed) return "";
+      if (/^\[[^\]\[]+\]$/.test(trimmed)) return trimmed;
+
+      const words = trimmed.split(/\s+/);
+      return words
+        .map((word, wordIdx) => {
+          const graphemes = splitWordIntoGraphemes(word);
+          const entries = getWordChords(
+            chords,
+            lineIdx,
+            wordIdx,
+            graphemes.length
+          );
+          if (entries.length === 0) return word;
+
+          const byIdx = new Map<number, string>();
+          let endChord = "";
+          for (const entry of entries) {
+            if (entry.graphemeIdx === "end") endChord = entry.chord;
+            else byIdx.set(entry.graphemeIdx, entry.chord);
+          }
+
+          let out = "";
+          graphemes.forEach((g, gIdx) => {
+            const c = byIdx.get(gIdx);
+            if (c) out += `[${c}]`;
+            out += g;
+          });
+          if (endChord) out += `[${endChord}]`;
+          return out;
+        })
+        .join(" ");
+    })
+    .join("\n");
+}
+
+/**
+ * Copies chord placements from one stanza's lyric lines onto another stanza's
+ * lyric lines, mapping relative word & grapheme positions cleanly.
+ */
+export function copyStanzaChords(
+  lyrics: string,
+  chords: Record<string, string>,
+  sourceLineIndices: number[],
+  targetLineIndices: number[]
+): Record<string, string> {
+  const lines = lyrics.replace(/\r\n/g, "\n").split("\n");
+  const isLyricLine = (idx: number) => {
+    const trimmed = (lines[idx] || "").trim();
+    return Boolean(trimmed) && !/^\[[^\]\[]+\]$/.test(trimmed);
+  };
+
+  const srcLyricLines = sourceLineIndices.filter(isLyricLine);
+  const dstLyricLines = targetLineIndices.filter(isLyricLine);
+  const dstSet = new Set(dstLyricLines);
+
+  const nextChords: Record<string, string> = {};
+  for (const [k, v] of Object.entries(chords)) {
+    const parsed = parseSlotKey(k);
+    if (!parsed || !dstSet.has(parsed.lineIdx)) {
+      nextChords[k] = v;
+    }
+  }
+
+  const pairCount = Math.min(srcLyricLines.length, dstLyricLines.length);
+  for (let i = 0; i < pairCount; i++) {
+    const srcIdx = srcLyricLines[i];
+    const dstIdx = dstLyricLines[i];
+    const srcWords = (lines[srcIdx] || "").trim().split(/\s+/).filter(Boolean);
+    const dstWords = (lines[dstIdx] || "").trim().split(/\s+/).filter(Boolean);
+
+    srcWords.forEach((srcWord, wordIdx) => {
+      if (wordIdx >= dstWords.length) return;
+      const srcGCount = splitWordIntoGraphemes(srcWord).length;
+      const dstGCount = splitWordIntoGraphemes(dstWords[wordIdx]).length;
+      const entries = getWordChords(chords, srcIdx, wordIdx, srcGCount);
+
+      for (const entry of entries) {
+        const mappedG: number | "end" =
+          entry.graphemeIdx === "end"
+            ? "end"
+            : Math.min(entry.graphemeIdx, Math.max(0, dstGCount - 1));
+        const key = formatSlotKey(dstIdx, wordIdx, mappedG);
+        nextChords[key] = entry.chord;
+      }
+    });
+  }
+
+  return nextChords;
+}

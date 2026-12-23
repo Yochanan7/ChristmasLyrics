@@ -5,6 +5,7 @@ const STORAGE_KEY_V7 = "anugraha_songbook_v7";
 const LEGACY_STORAGE_KEY_V6 = "anugraha_songbook_categories_v6";
 const PREFS_KEY = "anugraha_display_prefs_v1";
 const TRANSPOSE_KEY = "anugraha_transpose_map_v1";
+const CAPO_KEY = "anugraha_capo_map_v1";
 const ADMIN_SESSION_KEY = "anugraha_admin_session_v1";
 
 const LEGACY_LYRIC_PLACEHOLDERS: Record<string, string> = {
@@ -122,6 +123,7 @@ export const DEFAULT_DISPLAY_PREFS: DisplayPreferences = {
   showChords: true,
   theme: "paper",
   columns: 2,
+  accidentalPref: "auto",
 };
 
 export function loadDisplayPreferences(): DisplayPreferences {
@@ -150,6 +152,12 @@ export function loadDisplayPreferences(): DisplayPreferences {
           parsed.columns === 1 || parsed.columns === 2
             ? parsed.columns
             : DEFAULT_DISPLAY_PREFS.columns,
+        accidentalPref:
+          parsed.accidentalPref === "sharp" ||
+          parsed.accidentalPref === "flat" ||
+          parsed.accidentalPref === "auto"
+            ? parsed.accidentalPref
+            : DEFAULT_DISPLAY_PREFS.accidentalPref,
       };
     }
     const legacyTheme = localStorage.getItem("anugraha_theme_v1");
@@ -186,6 +194,29 @@ export function loadTransposeMap(): Record<string, number> {
 export function saveTransposeMap(map: Record<string, number>): void {
   try {
     localStorage.setItem(TRANSPOSE_KEY, JSON.stringify(map));
+  } catch {}
+}
+
+export function loadCapoMap(): Record<string, number> {
+  try {
+    const raw = localStorage.getItem(CAPO_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    const clean: Record<string, number> = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (typeof v === "number" && Number.isInteger(v) && v > 0 && v <= 9) {
+        clean[k] = v;
+      }
+    }
+    return clean;
+  } catch {
+    return {};
+  }
+}
+
+export function saveCapoMap(map: Record<string, number>): void {
+  try {
+    localStorage.setItem(CAPO_KEY, JSON.stringify(map));
   } catch {}
 }
 

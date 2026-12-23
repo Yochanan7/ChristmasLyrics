@@ -85,6 +85,68 @@ function spellNote(index: number, preferFlats: boolean): string {
   return preferFlats ? NOTES_FLAT[norm] : NOTES_SHARP[norm];
 }
 
+export type AccidentalPreference = "auto" | "sharp" | "flat";
+
+const MAJOR_KEYS = [
+  "C",
+  "Db",
+  "D",
+  "Eb",
+  "E",
+  "F",
+  "F#",
+  "G",
+  "Ab",
+  "A",
+  "Bb",
+  "B",
+] as const;
+
+const MINOR_KEYS = [
+  "Am",
+  "Bbm",
+  "Bm",
+  "Cm",
+  "C#m",
+  "Dm",
+  "Ebm",
+  "Em",
+  "Fm",
+  "F#m",
+  "Gm",
+  "G#m",
+] as const;
+
+export function getAllKeysForMode(isMinor: boolean): string[] {
+  return [...(isMinor ? MINOR_KEYS : MAJOR_KEYS)];
+}
+
+export function isMinorKey(key: string): boolean {
+  const cleaned = key.trim().split("/")[0] || "";
+  const match = cleaned.match(/^[A-G][#b]?(m?)(.*)$/);
+  if (!match) return false;
+  return match[1] === "m" && !match[2].startsWith("aj");
+}
+
+export function getSemitoneDiff(fromKey: string, toKey: string): number {
+  const fromMatch = fromKey.trim().match(/^([A-G][#b]?)/);
+  const toMatch = toKey.trim().match(/^([A-G][#b]?)/);
+  if (!fromMatch || !toMatch) return 0;
+  const fromIdx = normalizeSemitoneIndex(fromMatch[1]);
+  const toIdx = normalizeSemitoneIndex(toMatch[1]);
+  if (fromIdx === -1 || toIdx === -1) return 0;
+  let diff = ((toIdx - fromIdx) % 12 + 12) % 12;
+  if (diff > 6) diff -= 12;
+  return diff;
+}
+
+export function computeEffectiveTranspose(
+  userTranspose: number,
+  capoFret: number
+): number {
+  return userTranspose - Math.max(0, capoFret);
+}
+
 export function shouldPreferFlatsForKey(key: string): boolean {
   const cleaned = key.trim().split("/")[0] || "";
   if (!cleaned) return false;
@@ -94,29 +156,52 @@ export function shouldPreferFlatsForKey(key: string): boolean {
   return FLAT_KEYS.has(normalized);
 }
 
-export function transposeKey(key: string, semitones: number): string {
-  if (!key.trim() || semitones % 12 === 0) return key;
-  const match = key.trim().match(/^([A-G][#b]?)(.*)$/);
+function resolvePreferFlats(
+  accidentalPref: AccidentalPreference,
+  autoPreferFlats: boolean
+): boolean {
+  if (accidentalPref === "flat") return true;
+  if (accidentalPref === "sharp") return false;
+  return autoPreferFlats;
+}
+
+export function transposeKey(
+  key: string,
+  semitones: number,
+  accidentalPref: AccidentalPreference = "auto"
+): string {
+  const trimmed = key.trim();
+  if (!trimmed) return key;
+  if (semitones % 12 === 0 && accidentalPref === "auto") return key;
+
+  const match = trimmed.match(/^([A-G][#b]?)(.*)$/);
   if (!match) return key;
   const idx = normalizeSemitoneIndex(match[1]);
   if (idx === -1) return key;
   const nextIdx = ((idx + semitones) % 12 + 12) % 12;
-  // Choose flat spelling when natural for standard keys (F, Bb, Eb, Ab, Db, Gb)
-  const sharpCandidate = `${NOTES_SHARP[nextIdx]}${match[2].startsWith("m") && !match[2].startsWith("maj") ? "m" : ""}`;
-  const flatCandidate = `${NOTES_FLAT[nextIdx]}${match[2].startsWith("m") && !match[2].startsWith("maj") ? "m" : ""}`;
-  const preferFlats =
+
+  const sharpCandidate = `${NOTES_SHARP[nextIdx]}${
+    match[2].startsWith("m") && !match[2].startsWith("maj") ? "m" : ""
+  }`;
+  const flatCandidate = `${NOTES_FLAT[nextIdx]}${
+    match[2].startsWith("m") && !match[2].startsWith("maj") ? "m" : ""
+  }`;
+  const autoFlats =
     FLAT_KEYS.has(flatCandidate) ||
     (!sharpCandidate.includes("#") && match[1].includes("b"));
+  const preferFlats = resolvePreferFlats(accidentalPref, autoFlats);
   return `${spellNote(nextIdx, preferFlats)}${match[2]}`;
 }
 
 export function transposeChordSymbol(
   chord: string,
   semitones: number,
-  targetKey?: string
+  targetKey?: string,
+  accidentalPref: AccidentalPreference = "auto"
 ): string {
   const trimmed = chord.trim();
-  if (!trimmed || semitones % 12 === 0) return trimmed;
+  if (!trimmed) return trimmed;
+  if (semitones % 12 === 0 && accidentalPref === "auto") return trimmed;
 
   const match = trimmed.match(/^([A-G][#b]?)(.*?)(?:\/([A-G][#b]?))?$/);
   if (!match) return trimmed;
@@ -125,9 +210,10 @@ export function transposeChordSymbol(
   const rootIdx = normalizeSemitoneIndex(root);
   if (rootIdx === -1) return trimmed;
 
-  const preferFlats = targetKey
+  const autoFlats = targetKey
     ? shouldPreferFlatsForKey(targetKey)
     : root.includes("b");
+  const preferFlats = resolvePreferFlats(accidentalPref, autoFlats);
 
   const nextRoot = spellNote(rootIdx + semitones, preferFlats);
   let nextBass = "";
@@ -145,15 +231,21 @@ export function transposeChordSymbol(
 export function transposeChordsMap(
   chords: Record<string, string>,
   semitones: number,
-  originalKey: string
+  originalKey: string,
+  accidentalPref: AccidentalPreference = "auto"
 ): { key: string; chords: Record<string, string> } {
-  if (semitones % 12 === 0) {
+  if (semitones % 12 === 0 && accidentalPref === "auto") {
     return { key: originalKey, chords };
   }
-  const nextKey = transposeKey(originalKey, semitones);
+  const nextKey = transposeKey(originalKey, semitones, accidentalPref);
   const nextChords: Record<string, string> = {};
   for (const [slot, symbol] of Object.entries(chords)) {
-    nextChords[slot] = transposeChordSymbol(symbol, semitones, nextKey);
+    nextChords[slot] = transposeChordSymbol(
+      symbol,
+      semitones,
+      nextKey,
+      accidentalPref
+    );
   }
   return { key: nextKey, chords: nextChords };
 }

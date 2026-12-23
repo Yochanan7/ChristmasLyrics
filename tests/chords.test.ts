@@ -1,19 +1,25 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  computeEffectiveTranspose,
+  getAllKeysForMode,
   getDiatonicChordsForKey,
+  getSemitoneDiff,
+  isMinorKey,
   isValidChordToken,
   transposeChordSymbol,
   transposeChordsMap,
   transposeKey,
 } from "../src/utils/chords.ts";
 import {
+  copyStanzaChords,
   formatSlotKey,
   formatSongForCopy,
   getWordChords,
   isChordLine,
   parseChordsAndLyrics,
   parseSlotKey,
+  serializeToBracketText,
   splitWordIntoGraphemes,
 } from "../src/utils/chordParser.ts";
 
@@ -154,4 +160,55 @@ G    D  G
     false
   );
   assert.equal(copiedNoChords, "Test Song\n\nहेरन सुसन्देश");
+});
+
+test("computes direct key diff, capo shapes, and accidental spelling overrides", () => {
+  assert.equal(getAllKeysForMode(false).length, 12);
+  assert.equal(getAllKeysForMode(true).length, 12);
+  assert.equal(isMinorKey("Am"), true);
+  assert.equal(isMinorKey("Amaj7"), false);
+  assert.equal(getSemitoneDiff("D", "G"), 5);
+  assert.equal(getSemitoneDiff("C", "B"), -1);
+  assert.equal(computeEffectiveTranspose(0, 2), -2);
+  assert.equal(computeEffectiveTranspose(3, 2), 1);
+
+  assert.equal(transposeKey("Bb", 0, "sharp"), "A#");
+  assert.equal(transposeKey("A#", 0, "flat"), "Bb");
+  assert.equal(transposeChordSymbol("Bb", 0, "Bb", "sharp"), "A#");
+  assert.equal(transposeChordSymbol("F#m", 0, "F#m", "flat"), "Gbm");
+  const respelled = transposeChordsMap(
+    { "0:0": "E", "0:1": "A", "0:2": "B" },
+    -2,
+    "E",
+    "flat"
+  );
+  assert.equal(respelled.key, "D");
+  assert.deepEqual(respelled.chords, {
+    "0:0": "D",
+    "0:1": "G",
+    "0:2": "A",
+  });
+});
+
+test("round-trips bracket serialization and copies stanza chords", () => {
+  const original = `[Chorus]\n[D]अर्द्ध [G]निशामा सु[A7]सन्देश[D]`;
+  const parsed = parseChordsAndLyrics(original);
+  const serialized = serializeToBracketText(parsed.lyrics, parsed.chords);
+  assert.equal(serialized, original);
+
+  const multiVerse = [
+    "[1]",
+    "Durdasha yo sab",
+    "Paapko bhaarle manav",
+    "",
+    "[2]",
+    "Ishwar ra manav",
+    "Paapi manavko paap",
+  ].join("\n");
+  const sourceChords = { "1:0": "D", "1:2": "A", "2:0": "G", "2:2:end": "D" };
+  const copied = copyStanzaChords(multiVerse, sourceChords, [0, 1, 2], [4, 5, 6]);
+  assert.equal(copied["5:0"], "D");
+  assert.equal(copied["5:2"], "A");
+  assert.equal(copied["6:0"], "G");
+  assert.equal(copied["6:2:end"], "D");
 });
