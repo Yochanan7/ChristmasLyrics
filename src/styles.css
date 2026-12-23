@@ -2339,3 +2339,84 @@ select:focus-visible {
   border-color: var(--blue);
   color: var(--blue);
 }
+
+/* ==========================================================================
+   NOTEPAD FREE-FORM EDITOR & READER (exact spacing, transposable, notes)
+   ========================================================================== */
+
+.notepad-textarea {
+  white-space: pre;
+  overflow-x: auto;
+  min-height: 400px;
+  font-family: var(--font-mono), "Noto Sans Devanagari", monospace;
+  font-size: 14px;
+  line-height: 1.65;
+  tab-size: 2;
+}
+
+.notepad-reader {
+  font-family: var(--font-mono), "Noto Sans Devanagari", monospace;
+  overflow-x: auto;
+  padding-bottom: 12px;
+}
+
+.notepad-reader.cols-2 {
+  column-count: 2;
+  column-gap: 36px;
+  column-rule: 1.5px solid var(--border-subtle);
+}
+
+.notepad-blank-line {
+  height: 18px;
+}
+
+.notepad-section-line {
+  margin-top: 12px;
+  margin-bottom: 6px;
+  font-family: var(--font-mono);
+}
+
+.notepad-chord-line {
+  white-space: pre;
+  font-size: var(--chord-size);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--chord);
+  margin-top: 6px;
+  break-after: avoid;
+}
+
+.notepad-lyric-line {
+  white-space: pre;
+  font-size: var(--lyric-size);
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+
+.notepad-note-line {
+  display: inline-block;
+  margin: 6px 0;
+  padding: 4px 10px;
+  border-left: 4px solid var(--yellow);
+  background: var(--yellow-tint);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: pre-wrap;
+}
+
+.dock-chord-chip.note-chip {
+  background: var(--yellow-tint);
+  border-color: var(--yellow);
+  color: var(--ink);
+}
+
+@media (max-width: 960px) {
+  .notepad-reader.cols-2 {
+    column-count: 1;
+    column-rule: none;
+  }
+}

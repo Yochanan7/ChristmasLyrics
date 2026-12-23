@@ -18,7 +18,12 @@ import {
 } from "lucide-react";
 import { Category, DisplayPreferences, Song } from "../types";
 import { transposeChordsMap } from "../utils/chords";
-import { formatSongForCopy } from "../utils/chordParser";
+import {
+  formatSongForCopy,
+  hasEmbeddedChordLines,
+  stripChordLines,
+  transposeNotepadLyrics,
+} from "../utils/chordParser";
 import { EditableChordSheet } from "./EditableChordSheet";
 
 interface CategorySongsViewProps {
@@ -161,16 +166,27 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
 
   const handleCopyLyrics = async () => {
     if (!activeSong) return;
-    const text = formatSongForCopy(
-      `SN #${activeSong.sn} — ${
-        activeSong.shortLabel
-          ? `${activeSong.shortLabel} (${activeSong.title})`
-          : activeSong.title
-      }`,
-      activeSong.lyrics,
-      transposed.chords,
-      displayPrefs.showChords
-    );
+    const heading = `SN #${activeSong.sn} — ${
+      activeSong.shortLabel
+        ? `${activeSong.shortLabel} (${activeSong.title})`
+        : activeSong.title
+    }`;
+    const text = hasEmbeddedChordLines(activeSong.lyrics)
+      ? `${heading}\n\n${
+          displayPrefs.showChords
+            ? transposeNotepadLyrics(
+                activeSong.lyrics,
+                transposeSteps,
+                activeSong.key
+              )
+            : stripChordLines(activeSong.lyrics)
+        }`
+      : formatSongForCopy(
+          heading,
+          activeSong.lyrics,
+          transposed.chords,
+          displayPrefs.showChords
+        );
     try {
       await navigator.clipboard.writeText(text);
     } catch {
@@ -208,6 +224,7 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
             song={activeSong}
             displayKey={displayKey}
             displayChords={transposed.chords}
+            transposeSteps={transposeSteps}
             showChords={displayPrefs.showChords}
             editMode={false}
             columns={displayPrefs.columns}
@@ -563,8 +580,8 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
                           <Pencil size={14} />
                           <span>
                             {editChordsMode
-                              ? "Done Placing Chords"
-                              : "Add / Edit Chords"}
+                              ? "Done Editing"
+                              : "Edit Chords & Notes"}
                           </span>
                         </button>
                       )}
@@ -609,6 +626,7 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
                     song={activeSong}
                     displayKey={displayKey}
                     displayChords={transposed.chords}
+                    transposeSteps={transposeSteps}
                     showChords={displayPrefs.showChords}
                     editMode={isAdmin && editChordsMode}
                     columns={displayPrefs.columns}

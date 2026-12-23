@@ -3,14 +3,15 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  Code2,
   Eraser,
+  FileText,
   MousePointerClick,
   Redo2,
+  StickyNote,
   Undo2,
 } from "lucide-react";
 
-export type ChordEditorMode = "visual" | "bracket";
+export type ChordEditorMode = "notepad" | "visual";
 
 interface StickyChordDockProps {
   songKey: string;
@@ -21,6 +22,7 @@ interface StickyChordDockProps {
   eraserActive: boolean;
   onSelectBrush: (chord: string | null) => void;
   onToggleEraser: () => void;
+  onInsertNote: () => void;
   onApplyCustomChord: (chord: string) => void;
   canNudgeLeft: boolean;
   canNudgeRight: boolean;
@@ -42,6 +44,7 @@ export const StickyChordDock: React.FC<StickyChordDockProps> = ({
   eraserActive,
   onSelectBrush,
   onToggleEraser,
+  onInsertNote,
   onApplyCustomChord,
   canNudgeLeft,
   canNudgeRight,
@@ -67,11 +70,23 @@ export const StickyChordDock: React.FC<StickyChordDockProps> = ({
     <div
       className="sticky-chord-dock"
       role="toolbar"
-      aria-label="Chord editor dock"
+      aria-label="Chord and notes editor dock"
     >
       <div className="dock-inner">
         <div className="dock-row dock-row-top">
           <div className="dock-mode-tabs" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={editorMode === "notepad"}
+              className={`btn btn-sm ${
+                editorMode === "notepad" ? "btn-blue" : "btn-secondary"
+              }`}
+              onClick={() => onChangeEditorMode("notepad")}
+            >
+              <FileText size={14} />
+              <span>Notepad</span>
+            </button>
             <button
               type="button"
               role="tab"
@@ -84,23 +99,13 @@ export const StickyChordDock: React.FC<StickyChordDockProps> = ({
               <MousePointerClick size={14} />
               <span>Visual</span>
             </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={editorMode === "bracket"}
-              className={`btn btn-sm ${
-                editorMode === "bracket" ? "btn-blue" : "btn-secondary"
-              }`}
-              onClick={() => onChangeEditorMode("bracket")}
-            >
-              <Code2 size={14} />
-              <span>Bracket Text</span>
-            </button>
           </div>
 
           <div className="dock-status-hint">
-            {editorMode === "bracket" ? (
-              <span>Edit inline [Chord] tags — preview updates live</span>
+            {editorMode === "notepad" ? (
+              <span>
+                Space / Backspace slides chords · type any text or Note:
+              </span>
             ) : eraserActive ? (
               <span className="dock-badge badge-eraser">
                 Eraser: tap any chord to delete
@@ -110,7 +115,7 @@ export const StickyChordDock: React.FC<StickyChordDockProps> = ({
                 Brush: {activeBrush} — tap any letter to stamp
               </span>
             ) : (
-              <span>Pick a chord or drag any badge to slide</span>
+              <span>Move cursor with arrows · Cmd++ add chord</span>
             )}
           </div>
 
@@ -166,7 +171,7 @@ export const StickyChordDock: React.FC<StickyChordDockProps> = ({
               onClick={onDone}
             >
               <Check size={14} />
-              <span>Done</span>
+              <span>Save &amp; Done</span>
             </button>
           </div>
         </div>
@@ -177,7 +182,8 @@ export const StickyChordDock: React.FC<StickyChordDockProps> = ({
               {songKey ? `${songKey}:` : "Chords:"}
             </span>
             {diatonicPalette.map((chord) => {
-              const isSelected = !eraserActive && activeBrush === chord;
+              const isSelected =
+                editorMode === "visual" && !eraserActive && activeBrush === chord;
               return (
                 <button
                   key={chord}
@@ -187,8 +193,8 @@ export const StickyChordDock: React.FC<StickyChordDockProps> = ({
                     onSelectBrush(isSelected ? null : chord)
                   }
                   title={
-                    editorMode === "bracket"
-                      ? `Insert [${chord}] at cursor`
+                    editorMode === "notepad"
+                      ? `Insert ${chord} at cursor`
                       : `Stamp ${chord} on any letter`
                   }
                 >
@@ -197,7 +203,17 @@ export const StickyChordDock: React.FC<StickyChordDockProps> = ({
               );
             })}
 
-            {editorMode === "visual" && (
+            {editorMode === "notepad" ? (
+              <button
+                type="button"
+                className="dock-chord-chip note-chip"
+                onClick={onInsertNote}
+                title="Insert a highlighted Note: line at cursor"
+              >
+                <StickyNote size={13} />
+                <span>+ Note</span>
+              </button>
+            ) : (
               <button
                 type="button"
                 className={`dock-chord-chip eraser-chip ${
@@ -218,20 +234,24 @@ export const StickyChordDock: React.FC<StickyChordDockProps> = ({
               className="dock-custom-input"
               value={customChord}
               onChange={(e) => setCustomChord(e.target.value)}
-              maxLength={16}
+              maxLength={24}
               autoComplete="off"
               autoCorrect="off"
               autoCapitalize="none"
               spellCheck={false}
-              placeholder="Custom (e.g. D/F#)"
-              aria-label="Custom chord symbol"
+              placeholder={
+                editorMode === "notepad"
+                  ? "Insert chord/text..."
+                  : "Custom (e.g. D/F#)"
+              }
+              aria-label="Custom chord or note text"
             />
             <button
               type="submit"
               className="btn btn-blue btn-sm"
               disabled={!customChord.trim()}
             >
-              {editorMode === "bracket" ? "Insert" : "Use"}
+              {editorMode === "notepad" ? "Insert" : "Use"}
             </button>
           </form>
         </div>

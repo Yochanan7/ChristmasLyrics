@@ -4,12 +4,17 @@ import { Song } from "../types";
 import { getDiatonicChordsForKey } from "../utils/chords";
 import {
   copyStanzaChords,
+  formatLyricsWithChords,
   formatSlotKey,
   getWordChords,
+  hasEmbeddedChordLines,
+  isChordLineWithCues,
+  isNoteLine,
   parseChordsAndLyrics,
   parseSlotKey,
-  serializeToBracketText,
   splitWordIntoGraphemes,
+  transposeNotepadLine,
+  transposeNotepadLyrics,
 } from "../utils/chordParser";
 import { ChordEditorMode, StickyChordDock } from "./StickyChordDock";
 
@@ -17,6 +22,7 @@ interface EditableChordSheetProps {
   song: Song;
   displayKey: string;
   displayChords: Record<string, string>;
+  transposeSteps?: number;
   showChords: boolean;
   editMode: boolean;
   columns: 1 | 2;
@@ -96,6 +102,7 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
   song,
   displayKey,
   displayChords,
+  transposeSteps = 0,
   showChords,
   editMode,
   columns,
@@ -112,7 +119,7 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
   onApplyBracketEdit,
   onNotify,
 }) => {
-  const [editorMode, setEditorMode] = useState<ChordEditorMode>("visual");
+  const [editorMode, setEditorMode] = useState<ChordEditorMode>("notepad");
   const [activeBrush, setActiveBrush] = useState<string | null>(null);
   const [eraserActive, setEraserActive] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
@@ -124,13 +131,25 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
     lineIndices: number[];
   } | null>(null);
   const [dragState, setDragState] = useState<DragState | null>(null);
-  const [bracketDraft, setBracketDraft] = useState("");
-  const [bracketDirty, setBracketDirty] = useState(false);
+  const [notepadDraft, setNotepadDraft] = useState("");
+  const [notepadDirty, setNotepadDirty] = useState(false);
 
   const sheetRef = useRef<HTMLDivElement | null>(null);
-  const bracketRef = useRef<HTMLTextAreaElement | null>(null);
+  const notepadRef = useRef<HTMLTextAreaElement | null>(null);
   const inlineInputRef = useRef<HTMLInputElement | null>(null);
   const dragRef = useRef<DragState | null>(null);
+
+  const isNotepadSong = useMemo(
+    () => hasEmbeddedChordLines(song.lyrics),
+    [song.lyrics]
+  );
+
+  const buildInitialNotepadText = useCallback(() => {
+    if (hasEmbeddedChordLines(song.lyrics)) {
+      return song.lyrics;
+    }
+    return formatLyricsWithChords(song.lyrics, song.chords);
+  }, [song.lyrics, song.chords]);
 
   const diatonicPalette = useMemo(
     () => getDiatonicChordsForKey(displayKey || song.key),
@@ -144,11 +163,15 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
     setActiveBrush(null);
     setEraserActive(false);
     setCopiedStanza(null);
-    setEditorMode("visual");
+    setEditorMode("notepad");
     setDragState(null);
     setReadStanzaIdx(-1);
     dragRef.current = null;
-  }, [song.id, editMode]);
+    if (editMode) {
+      setNotepadDraft(buildInitialNotepadText());
+      setNotepadDirty(false);
+    }
+  }, [song.id, editMode, buildInitialNotepadText]);
 
   // Focus inline chord input as soon as it opens
   useEffect(() => {
@@ -160,12 +183,12 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
     }
   }, [inlineEditSlot]);
 
-  // Keep Bracket Text synced when entering bracket mode or after undo/redo
+  // Keep Notepad Text synced after undo/redo when not mid-edit
   useEffect(() => {
-    if (editMode && editorMode === "bracket" && !bracketDirty) {
-      setBracketDraft(serializeToBracketText(song.lyrics, song.chords));
+    if (editMode && editorMode === "notepad" && !notepadDirty) {
+      setNotepadDraft(buildInitialNotepadText());
     }
-  }, [editMode, editorMode, song.lyrics, song.chords, bracketDirty]);
+  }, [editMode, editorMode, song.lyrics, song.chords, notepadDirty, buildInitialNotepadText]);
 
   const lines = useMemo(
     () => song.lyrics.replace(/\r\n/g, "\n").split("\n"),
@@ -432,7 +455,7 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
 
       // Cmd/Ctrl + Enter jumps to next section (Shift+Cmd/Ctrl+Enter -> previous section)
       if (isMod && e.key === "Enter") {
-        if (editMode && editorMode === "bracket") return;
+        if (editMode && editorMode === "notepad") return;
         e.preventDefault();
         if (inlineEditSlot) {
           commitInlineEditor({ jumpStanzaDir: e.shiftKey ? -1 : 1 });
@@ -604,35 +627,34 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
     commitInlineEditor,
   ]);
 
-  const handleBracketChange = (nextVal: string) => {
-    setBracketDraft(nextVal);
-    setBracketDirty(true);
+  const handleNotepadChange = (nextVal: string) => {
+    setNotepadDraft(nextVal);
+    setNotepadDirty(true);
   };
 
-  const commitBracketDraft = (exitAfter = false) => {
-    if (editorMode === "bracket" && bracketDirty) {
-      const parsed = parseChordsAndLyrics(bracketDraft);
-      onApplyBracketEdit(parsed.lyrics, parsed.chords);
-      setBracketDirty(false);
+  const commitNotepadDraft = (exitAfter = false) => {
+    if (editorMode === "notepad" && notepadDirty) {
+      // Save exact free-form Notepad text (chords, spaces, lyrics, and Note: cues!) directly into song.lyrics
+      onApplyBracketEdit(notepadDraft.replace(/\r\n/g, "\n"), {});
+      setNotepadDirty(false);
     }
     if (exitAfter) onExitEditMode();
   };
 
-  const insertBracketChordAtCursor = (chord: string) => {
-    const el = bracketRef.current;
-    const token = `[${chord}]`;
+  const insertTextInNotepad = (text: string) => {
+    const el = notepadRef.current;
     if (!el) {
-      handleBracketChange(`${bracketDraft}${token}`);
+      handleNotepadChange(`${notepadDraft}${text}`);
       return;
     }
-    const start = el.selectionStart ?? bracketDraft.length;
-    const end = el.selectionEnd ?? bracketDraft.length;
+    const start = el.selectionStart ?? notepadDraft.length;
+    const end = el.selectionEnd ?? notepadDraft.length;
     const nextVal =
-      bracketDraft.slice(0, start) + token + bracketDraft.slice(end);
-    handleBracketChange(nextVal);
+      notepadDraft.slice(0, start) + text + notepadDraft.slice(end);
+    handleNotepadChange(nextVal);
     requestAnimationFrame(() => {
       el.focus();
-      const pos = start + token.length;
+      const pos = start + text.length;
       el.setSelectionRange(pos, pos);
     });
   };
@@ -761,14 +783,6 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
     dragRef.current = null;
     setDragState(null);
   };
-
-  const bracketPreviewParsed = useMemo(
-    () =>
-      editorMode === "bracket"
-        ? parseChordsAndLyrics(bracketDraft)
-        : { lyrics: song.lyrics, chords: song.chords },
-    [editorMode, bracketDraft, song.lyrics, song.chords]
-  );
 
   const renderInlineInput = (slotKey: string) => (
     <input
@@ -1139,36 +1153,105 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
     );
   };
 
+  const renderNotepadSheet = (
+    rawText: string,
+    applyTranspose: boolean
+  ) => {
+    const preparedText = applyTranspose
+      ? transposeNotepadLyrics(rawText, transposeSteps, song.key)
+      : rawText;
+    const sheetLines = preparedText.replace(/\r\n/g, "\n").split("\n");
+
+    return (
+      <div
+        className={`notepad-reader cols-${columns}`}
+        style={
+          {
+            "--lyric-size": `${lyricSize}px`,
+            "--chord-size": `${chordSize}px`,
+          } as React.CSSProperties
+        }
+      >
+        {sheetLines.map((line, idx) => {
+          const trimmed = line.trim();
+          if (!trimmed) {
+            return <div key={idx} className="notepad-blank-line" />;
+          }
+          if (/^\[[^\]\[]+\]$/.test(trimmed)) {
+            return (
+              <div key={idx} className="section-heading notepad-section-line">
+                {trimmed.slice(1, -1)}
+              </div>
+            );
+          }
+          if (isNoteLine(line)) {
+            return (
+              <div key={idx} className="notepad-note-line">
+                {line}
+              </div>
+            );
+          }
+          if (isChordLineWithCues(line)) {
+            if (!showChords) return null;
+            return (
+              <div key={idx} className="notepad-chord-line">
+                {applyTranspose
+                  ? transposeNotepadLine(line, transposeSteps, displayKey)
+                  : line}
+              </div>
+            );
+          }
+          return (
+            <div key={idx} className="notepad-lyric-line">
+              {line}
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
   if (!editMode) {
+    if (isNotepadSong) {
+      return renderNotepadSheet(song.lyrics, true);
+    }
     return renderSheetContent(song.lyrics, displayChords, false);
   }
 
   return (
     <div className="chord-editor-wrapper">
-      {editorMode === "bracket" ? (
+      {editorMode === "notepad" ? (
         <div className="bracket-split-editor">
           <div className="bracket-pane">
             <div className="bracket-pane-head">
               <span className="palette-label">
-                Inline Bracket Text ([Chord]word)
+                Notepad Editor — type chords, move with Space / Backspace, add Note: lines
               </span>
-              {bracketDirty && (
+              {notepadDirty && (
                 <button
                   type="button"
                   className="btn btn-primary btn-sm"
-                  onClick={() => commitBracketDraft(false)}
+                  onClick={() => commitNotepadDraft(false)}
                 >
-                  Apply Changes
+                  Save Changes
                 </button>
               )}
             </div>
             <textarea
-              ref={bracketRef}
-              className="bracket-textarea"
-              value={bracketDraft}
-              onChange={(e) => handleBracketChange(e.target.value)}
+              ref={notepadRef}
+              className="bracket-textarea notepad-textarea"
+              value={notepadDraft}
+              onChange={(e) => handleNotepadChange(e.target.value)}
+              onKeyDown={(e) => {
+                if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+                  e.preventDefault();
+                  commitNotepadDraft(false);
+                }
+              }}
               spellCheck={false}
-              placeholder="[D]अर्द्ध [G]निशामा लिई सु[A7]सन्देश"
+              autoCorrect="off"
+              autoCapitalize="none"
+              placeholder={`[Chorus]\nD         G       A7  (hold)\n(अर्द्ध निशामा लिई सुसन्देश,\nNote: slow down on last line`}
             />
           </div>
 
@@ -1177,11 +1260,7 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
               <span className="palette-label">Live Preview</span>
             </div>
             <div className="bracket-preview-box">
-              {renderSheetContent(
-                bracketPreviewParsed.lyrics,
-                bracketPreviewParsed.chords,
-                false
-              )}
+              {renderNotepadSheet(notepadDraft, false)}
             </div>
           </div>
         </div>
@@ -1189,7 +1268,7 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
         <>
           {stanzas.length > 0 && (
             <p className="editor-inline-tip">
-              <strong>Notepad Mode:</strong> <strong>← → ↑ ↓</strong> move cursor ·{" "}
+              <strong>Visual Mode:</strong> <strong>← → ↑ ↓</strong> move cursor ·{" "}
               <strong>⌘/+</strong> add chord · <strong>Type</strong> to edit ·{" "}
               <strong>Enter</strong> confirm · <strong>⌘+Delete</strong> remove ·{" "}
               <strong>Alt/Shift+← →</strong> slide chord ·{" "}
@@ -1206,19 +1285,21 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
         editorMode={editorMode}
         onChangeEditorMode={(nextMode) => {
           if (inlineEditSlot) commitInlineEditor();
-          if (nextMode === "visual" && editorMode === "bracket") {
-            commitBracketDraft(false);
-          } else if (nextMode === "bracket" && editorMode === "visual") {
-            setBracketDraft(serializeToBracketText(song.lyrics, song.chords));
-            setBracketDirty(false);
+          if (nextMode === "visual" && editorMode === "notepad") {
+            const parsed = parseChordsAndLyrics(notepadDraft);
+            onApplyBracketEdit(parsed.lyrics, parsed.chords);
+            setNotepadDirty(false);
+          } else if (nextMode === "notepad" && editorMode === "visual") {
+            setNotepadDraft(buildInitialNotepadText());
+            setNotepadDirty(false);
           }
           setEditorMode(nextMode);
         }}
         activeBrush={activeBrush}
         eraserActive={eraserActive}
         onSelectBrush={(chord) => {
-          if (editorMode === "bracket") {
-            if (chord) insertBracketChordAtCursor(chord);
+          if (editorMode === "notepad") {
+            if (chord) insertTextInNotepad(`${chord} `);
             return;
           }
           setEraserActive(false);
@@ -1230,15 +1311,18 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
             return !v;
           });
         }}
-        onApplyCustomChord={(chord) => {
-          if (editorMode === "bracket") {
-            insertBracketChordAtCursor(chord);
+        onInsertNote={() => {
+          insertTextInNotepad("\nNote: ");
+        }}
+        onApplyCustomChord={(text) => {
+          if (editorMode === "notepad") {
+            insertTextInNotepad(`${text} `);
             return;
           }
           setEraserActive(false);
-          setActiveBrush(chord);
+          setActiveBrush(text);
           if (selectedSlot) {
-            onUpdateChord(selectedSlot, chord);
+            onUpdateChord(selectedSlot, text);
           }
         }}
         canNudgeLeft={canNudgeLeft}
@@ -1251,7 +1335,7 @@ export const EditableChordSheet: React.FC<EditableChordSheetProps> = ({
         onRedo={onRedo}
         onDone={() => {
           if (inlineEditSlot) commitInlineEditor();
-          commitBracketDraft(true);
+          commitNotepadDraft(true);
         }}
       />
     </div>

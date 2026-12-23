@@ -1,4 +1,9 @@
-import { CHORD_TOKEN_RE, isValidChordToken } from "./chords.ts";
+import {
+  CHORD_TOKEN_RE,
+  isValidChordToken,
+  transposeChordSymbol,
+  transposeKey,
+} from "./chords.ts";
 
 const graphemeSegmenter =
   typeof Intl !== "undefined" && "Segmenter" in Intl
@@ -470,4 +475,138 @@ export function copyStanzaChords(
   }
 
   return nextChords;
+}
+
+// ============================================================================
+// NOTEPAD MODE HELPERS (free-form chords + spaces + inline notes, transposable)
+// ============================================================================
+
+const NOTE_PREFIX_RE = /^(?:note|cue|tip|tempo|dynamic|action)\s*:|^>>|^\/\//i;
+const SECTION_CUE_PREFIX_RE = /^(?:intro|outro|bridge|interlude|ending|turnaround)\s*:/i;
+
+export function isNoteLine(line: string): boolean {
+  const trimmed = line.trim();
+  if (!trimmed) return false;
+  return NOTE_PREFIX_RE.test(trimmed);
+}
+
+/**
+ * Recognizes a chord line that may also contain separators (-, |, •),
+ * repeat markers (x2, 2x), intro/outro label, or parenthetical cues like "(hold)".
+ */
+export function isChordLineWithCues(line: string): boolean {
+  const trimmed = line.trim();
+  if (!trimmed) return false;
+  if (isNoteLine(trimmed)) return false;
+  if (/^\[[^\]\[]+\]$/.test(trimmed)) return false;
+  if (isChordLine(trimmed)) return true;
+
+  // Strip optional "Intro:" / "Outro:" prefix
+  let rest = trimmed;
+  if (SECTION_CUE_PREFIX_RE.test(rest)) {
+    rest = rest.replace(SECTION_CUE_PREFIX_RE, "").trim();
+    if (!rest) return false;
+  }
+
+  // Avoid confusing Devanagari lyric lines with chord lines
+  if (/[\u0900-\u097F]/.test(rest)) return false;
+
+  // Strip parenthetical cues like (hold), (softly), (x2)
+  const withoutParens = rest.replace(/\([^)]*\)/g, " ").trim();
+  const tokens = withoutParens.split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return false;
+
+  let chordCount = 0;
+  for (const tok of tokens) {
+    if (isValidChordToken(tok)) {
+      chordCount++;
+      continue;
+    }
+    if (/^(?:[-–—|/•.,:]+|\d+x|x\d+|×\d+|nc|n\.c\.|tacet)$/i.test(tok)) {
+      continue;
+    }
+    return false;
+  }
+
+  return chordCount >= 1;
+}
+
+export function hasEmbeddedChordLines(lyrics: string): boolean {
+  if (!lyrics) return false;
+  const lines = lyrics.replace(/\r\n/g, "\n").split("\n");
+  return lines.some((line) => isChordLineWithCues(line) || isNoteLine(line));
+}
+
+/**
+ * Transposes chord tokens inside a Notepad chord line while compensating
+ * trailing whitespace so following chords stay aligned over their lyrics.
+ * Parenthetical notes like "(hold)" or "(softly)" are left untouched.
+ */
+export function transposeNotepadLine(
+  line: string,
+  semitones: number,
+  targetKey?: string
+): string {
+  if (semitones % 12 === 0) return line;
+  if (!isChordLineWithCues(line)) return line;
+
+  // Keep parenthetical cues untouched by splitting on (...)
+  const segments = line.split(/(\([^)]*\))/g);
+  let carryDelta = 0;
+
+  return segments
+    .map((seg) => {
+      if (seg.startsWith("(") && seg.endsWith(")")) {
+        return seg;
+      }
+      // Match optional leading prefix + chord token + following whitespace
+      return seg.replace(
+        /(\S+)([ \t]*)/g,
+        (fullMatch, token: string, ws: string) => {
+          // Handle section prefix like "Intro:" without touching it
+          if (SECTION_CUE_PREFIX_RE.test(token)) {
+            return fullMatch;
+          }
+          if (!isValidChordToken(token)) {
+            return fullMatch;
+          }
+          const nextChord = transposeChordSymbol(token, semitones, targetKey);
+          const lengthDiff = nextChord.length - token.length;
+          let adjustedWs = ws;
+          if (ws.length > 0) {
+            const targetLen = Math.max(1, ws.length - lengthDiff - carryDelta);
+            carryDelta = (ws.length - lengthDiff - carryDelta) < 1
+              ? 1 - (ws.length - lengthDiff - carryDelta)
+              : 0;
+            adjustedWs = " ".repeat(targetLen);
+          } else {
+            carryDelta += lengthDiff;
+          }
+          return `${nextChord}${adjustedWs}`;
+        }
+      );
+    })
+    .join("");
+}
+
+export function transposeNotepadLyrics(
+  lyrics: string,
+  semitones: number,
+  originalKey: string
+): string {
+  if (semitones % 12 === 0) return lyrics;
+  const targetKey = transposeKey(originalKey, semitones);
+  return lyrics
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .map((line) => transposeNotepadLine(line, semitones, targetKey))
+    .join("\n");
+}
+
+export function stripChordLines(lyrics: string): string {
+  return lyrics
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .filter((line) => !isChordLineWithCues(line))
+    .join("\n");
 }

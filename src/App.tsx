@@ -1,8 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Category, Song, SongbookState } from "./types";
 import { exportSongbookJson, normalizeSongbookState } from "./utils/storage";
-import { parseChordsAndLyrics } from "./utils/chordParser";
-import { transposeChordsMap } from "./utils/chords";
+import {
+  hasEmbeddedChordLines,
+  parseChordsAndLyrics,
+  transposeNotepadLyrics,
+} from "./utils/chordParser";
+import { transposeChordsMap, transposeKey } from "./utils/chords";
 import { useSongbookState } from "./hooks/useSongbookState";
 import { GlobalToolbar } from "./components/GlobalToolbar";
 import { CategoriesView } from "./components/CategoriesView";
@@ -602,7 +606,7 @@ export const App: React.FC = () => {
     nextChords: Record<string, string>
   ) => {
     await applySongChordsChange(songId, nextLyrics, nextChords);
-    showToast("Bracket chord changes applied");
+    showToast("Saved chords & notes");
   };
 
   const handleUndo = async () => {
@@ -670,17 +674,32 @@ export const App: React.FC = () => {
     const existing = state.songs.find((s) => s.id === songId);
     if (!existing) return;
 
-    const { key: newKey, chords: newChords } = transposeChordsMap(
-      existing.chords,
-      semitones,
-      existing.key
-    );
-    const updated: Song = {
-      ...existing,
-      key: newKey,
-      chords: newChords,
-      updatedAt: Date.now(),
-    };
+    const isNotepad = hasEmbeddedChordLines(existing.lyrics);
+    const updated: Song = isNotepad
+      ? {
+          ...existing,
+          key: transposeKey(existing.key, semitones),
+          lyrics: transposeNotepadLyrics(
+            existing.lyrics,
+            semitones,
+            existing.key
+          ),
+          updatedAt: Date.now(),
+        }
+      : (() => {
+          const { key: newKey, chords: newChords } = transposeChordsMap(
+            existing.chords,
+            semitones,
+            existing.key
+          );
+          return {
+            ...existing,
+            key: newKey,
+            chords: newChords,
+            updatedAt: Date.now(),
+          };
+        })();
+    const newKey = updated.key;
     setState((prev) => ({
       ...prev,
       songs: prev.songs.map((s) => (s.id === songId ? updated : s)),
