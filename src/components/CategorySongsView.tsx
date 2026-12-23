@@ -413,68 +413,72 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
                   </div>
 
                   <div className="paper-meta-strip">
-                    <div className="transpose-box" aria-label="Transpose key">
-                      <span className="transpose-label">
-                        Key: <strong>{displayKey || "—"}</strong>
-                        {transposeSteps !== 0 && activeSong.key && (
-                          <span className="transpose-offset">
-                            {" "}
-                            (
-                            {transposeSteps > 0
-                              ? `+${transposeSteps}`
-                              : transposeSteps}{" "}
-                            from {activeSong.key})
-                          </span>
-                        )}
-                      </span>
+                    <div className="transpose-row" aria-label="Transpose key">
+                      <div className="transpose-box">
+                        <div className="transpose-btns">
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm transpose-step-btn"
+                            onClick={() => onTransposeTemp(activeSong.id, -1)}
+                            title="Transpose down 1 semitone"
+                            aria-label="Transpose down"
+                          >
+                            −
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm transpose-step-btn"
+                            onClick={() => onTransposeTemp(activeSong.id, 1)}
+                            title="Transpose up 1 semitone"
+                            aria-label="Transpose up"
+                          >
+                            +
+                          </button>
+                        </div>
 
-                      <div className="transpose-btns">
-                        <button
-                          type="button"
-                          className="btn btn-secondary btn-sm"
-                          onClick={() => onTransposeTemp(activeSong.id, -1)}
-                          title="Transpose down 1 semitone"
-                          aria-label="Transpose down"
-                        >
-                          −
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-secondary btn-sm"
-                          onClick={() => onTransposeTemp(activeSong.id, 1)}
-                          title="Transpose up 1 semitone"
-                          aria-label="Transpose up"
-                        >
-                          +
-                        </button>
+                        <span className="transpose-label transpose-key-fixed">
+                          Key: <strong>{displayKey || "—"}</strong>
+                        </span>
                       </div>
 
                       {transposeSteps !== 0 && (
-                        <button
-                          type="button"
-                          className="btn btn-secondary btn-sm"
-                          onClick={() => onResetTransposeTemp(activeSong.id)}
-                          title="Reset to original key"
-                        >
-                          <RotateCcw size={13} />
-                        </button>
-                      )}
+                        <div className="transpose-side-info">
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => onResetTransposeTemp(activeSong.id)}
+                            title="Reset to original key"
+                            aria-label="Reset to original key"
+                          >
+                            <RotateCcw size={13} />
+                          </button>
 
-                      {isAdmin && transposeSteps !== 0 && (
-                        <button
-                          type="button"
-                          className="btn btn-blue btn-sm"
-                          onClick={() =>
-                            onCommitTransposeAdmin(
-                              activeSong.id,
-                              transposeSteps
-                            )
-                          }
-                          title="Save sounding key & chords permanently for everyone"
-                        >
-                          <Save size={13} />
-                          <span>Save Key</span>
-                        </button>
+                          {activeSong.key && (
+                            <span className="transpose-offset-pill">
+                              {transposeSteps > 0
+                                ? `+${transposeSteps}`
+                                : transposeSteps}{" "}
+                              from {activeSong.key}
+                            </span>
+                          )}
+
+                          {isAdmin && (
+                            <button
+                              type="button"
+                              className="btn btn-blue btn-sm"
+                              onClick={() =>
+                                onCommitTransposeAdmin(
+                                  activeSong.id,
+                                  transposeSteps
+                                )
+                              }
+                              title="Save sounding key & chords permanently for everyone"
+                            >
+                              <Save size={13} />
+                              <span>Save Key</span>
+                            </button>
+                          )}
+                        </div>
                       )}
                     </div>
 

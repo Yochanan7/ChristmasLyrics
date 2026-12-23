@@ -2193,3 +2193,46 @@ select:focus-visible {
     bottom: 216px;
   }
 }
+
+/* Fixed-position transpose buttons with side info & reset */
+.transpose-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.transpose-step-btn {
+  width: 34px;
+  min-width: 34px;
+  padding: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.transpose-key-fixed {
+  display: inline-block;
+  min-width: 68px;
+  white-space: nowrap;
+}
+
+.transpose-side-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.transpose-offset-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-subtle);
+  background: var(--surface-alt);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
