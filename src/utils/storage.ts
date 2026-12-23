@@ -38,15 +38,21 @@ export function normalizeSongbookState(raw: Partial<SongbookState>): SongbookSta
     const isUntouchedPlaceholder =
       song.lyrics === LEGACY_LYRIC_PLACEHOLDERS[song.id];
 
+    const isLegacyBhajan40 =
+      song.id === "bhajan-40" &&
+      !song.lyrics.includes("Chord 1 1 only");
+
     const baseSong: Song =
-      seedSong && isUntouchedPlaceholder
+      seedSong && (isUntouchedPlaceholder || isLegacyBhajan40)
         ? {
             ...song,
             key: seedSong.key,
             capo: seedSong.capo,
             lyrics: seedSong.lyrics,
             chordNotes: seedSong.chordNotes,
-            chords: { ...song.chords, ...seedSong.chords },
+            chords: isLegacyBhajan40
+              ? {}
+              : { ...song.chords, ...seedSong.chords },
           }
         : {
             ...song,

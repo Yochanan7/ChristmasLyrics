@@ -24,6 +24,7 @@ interface RawSeedSong {
   language: string;
   chordsAndLyrics: string;
   pendingLyrics?: boolean;
+  notepadMode?: boolean;
 }
 
 const RAW_SONGS: RawSeedSong[] = [
@@ -36,35 +37,34 @@ const RAW_SONGS: RawSeedSong[] = [
     scale: "D",
     beat: "6/8",
     language: "Nepali",
-    chordsAndLyrics: `
-(Chorus)
+    notepadMode: true,
+    chordsAndLyrics: `[Intro:]
+D G A (Chord 1 1 only)
+
+[Chorus]
 D         G  D       A7
 (अर्द्ध निशामा लिई सुसन्देश,
                         D
 दीन बनी आयौं हामी, तिम्रो द्वारमा) २
 
-१:
-  D               A
+D               A
 (दुर्दशा यो सब देखी संसारको
 G           A      D
 पापको भारले मानव मिचेको) २
-  D           G   A7     D
+D           G   A7     D
 (जिन्दगीको हाल सुधार्न भनी) २
         A7                  D
 ईश्वर पुत्र जगमा आए संकोच नमानी।
 
-२:
 (ईश्वर र मानव बीचको पर्दा
 पापी मानवको पापले गर्दा) २
 (तोड़ी मानवलाई लान ईश्वरकहाँ) २
 आउनुभयो महान् ईश्वर दुष्ट संसारमा।
 
-३:
 (शहर येरुशलेम, गावैँ बेथलेहेम
 जन्मे गोठैमा बालक एक नरम) २
 (ख्रीष्ट जीवनधार, येशू तारणहार) २
-बिश्वास ल्याई आउने जति हुन्छन् मृत्युपार।
-`,
+बिश्वास ल्याई आउने जति हुन्छन् मृत्युपार।`,
   },
   {
     id: "bhajan-480",
@@ -512,9 +512,10 @@ A merry, happy Christmas for you
 const now = Date.now();
 
 export const SEED_SONGS: Song[] = RAW_SONGS.map((item, idx) => {
-  const parsed = item.pendingLyrics
-    ? { lyrics: item.chordsAndLyrics, chords: {} }
-    : parseChordsAndLyrics(item.chordsAndLyrics);
+  const parsed =
+    item.pendingLyrics || item.notepadMode
+      ? { lyrics: item.chordsAndLyrics, chords: {} }
+      : parseChordsAndLyrics(item.chordsAndLyrics);
 
   const artistLabel =
     item.composer ||
