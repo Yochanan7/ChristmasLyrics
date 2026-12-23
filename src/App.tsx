@@ -51,8 +51,6 @@ export const App: React.FC = () => {
     setDisplayPrefs,
     transposeMap,
     setTransposeMap,
-    capoMap,
-    setCapoMap,
   } = useSongbookState();
 
   const sortedCategories = useMemo(() => {
@@ -667,38 +665,8 @@ export const App: React.FC = () => {
     });
   };
 
-  const handleSetTransposeTemp = (songId: string, steps: number) => {
-    setTransposeMap((prev) => {
-      const norm = steps % 12;
-      if (norm === 0) {
-        const copy = { ...prev };
-        delete copy[songId];
-        return copy;
-      }
-      return { ...prev, [songId]: norm };
-    });
-  };
-
-  const handleSetCapoFret = (songId: string, fret: number) => {
-    setCapoMap((prev) => {
-      if (fret <= 0) {
-        if (!(songId in prev)) return prev;
-        const copy = { ...prev };
-        delete copy[songId];
-        return copy;
-      }
-      return { ...prev, [songId]: Math.min(9, fret) };
-    });
-  };
-
   const handleResetTransposeTemp = (songId: string) => {
     setTransposeMap((prev) => {
-      if (!(songId in prev)) return prev;
-      const copy = { ...prev };
-      delete copy[songId];
-      return copy;
-    });
-    setCapoMap((prev) => {
       if (!(songId in prev)) return prev;
       const copy = { ...prev };
       delete copy[songId];
@@ -717,8 +685,7 @@ export const App: React.FC = () => {
     const { key: newKey, chords: newChords } = transposeChordsMap(
       existing.chords,
       semitones,
-      existing.key,
-      displayPrefs.accidentalPref || "auto"
+      existing.key
     );
     const updated: Song = {
       ...existing,
@@ -900,7 +867,6 @@ export const App: React.FC = () => {
           transposeSteps={
             effectiveSongId ? transposeMap[effectiveSongId] || 0 : 0
           }
-          capoFret={effectiveSongId ? capoMap[effectiveSongId] || 0 : 0}
           editChordsMode={editChordsMode}
           canUndo={undoStack.length > 0}
           canRedo={redoStack.length > 0}
@@ -930,8 +896,6 @@ export const App: React.FC = () => {
           onReplaceChords={handleReplaceChords}
           onApplyBracketEdit={handleApplyBracketEdit}
           onTransposeTemp={handleTransposeTemp}
-          onSetTransposeTemp={handleSetTransposeTemp}
-          onSetCapoFret={handleSetCapoFret}
           onResetTransposeTemp={handleResetTransposeTemp}
           onCommitTransposeAdmin={handleCommitTransposeAdmin}
           onMoveSong={handleMoveSong}

@@ -16,21 +16,8 @@ import {
   Save,
   Search,
 } from "lucide-react";
-import {
-  AccidentalPref,
-  Category,
-  DisplayPreferences,
-  Song,
-  SongViewMode,
-} from "../types";
-import {
-  computeEffectiveTranspose,
-  getAllKeysForMode,
-  getSemitoneDiff,
-  isMinorKey,
-  transposeChordsMap,
-  transposeKey,
-} from "../utils/chords";
+import { Category, DisplayPreferences, Song, SongViewMode } from "../types";
+import { transposeChordsMap } from "../utils/chords";
 import { formatSongForCopy } from "../utils/chordParser";
 import { EditableChordSheet } from "./EditableChordSheet";
 
@@ -45,7 +32,6 @@ interface CategorySongsViewProps {
   onExitFullscreen: () => void;
   displayPrefs: DisplayPreferences;
   transposeSteps: number;
-  capoFret: number;
   editChordsMode: boolean;
   canUndo: boolean;
   canRedo: boolean;
@@ -74,8 +60,6 @@ interface CategorySongsViewProps {
     nextChords: Record<string, string>
   ) => void;
   onTransposeTemp: (songId: string, delta: number) => void;
-  onSetTransposeTemp: (songId: string, steps: number) => void;
-  onSetCapoFret: (songId: string, fret: number) => void;
   onResetTransposeTemp: (songId: string) => void;
   onCommitTransposeAdmin: (songId: string, semitones: number) => void;
   onMoveSong: (songId: string, newCategoryId: string) => void;
@@ -94,7 +78,6 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
   onExitFullscreen,
   displayPrefs,
   transposeSteps,
-  capoFret,
   editChordsMode,
   canUndo,
   canRedo,
@@ -114,8 +97,6 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
   onReplaceChords,
   onApplyBracketEdit,
   onTransposeTemp,
-  onSetTransposeTemp,
-  onSetCapoFret,
   onResetTransposeTemp,
   onCommitTransposeAdmin,
   onMoveSong,
@@ -161,13 +142,6 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
       ? filteredSongs[activeIndex + 1]
       : null;
 
-  const accidentalPref: AccidentalPref = displayPrefs.accidentalPref || "auto";
-  const effectiveTranspose = computeEffectiveTranspose(transposeSteps, capoFret);
-
-  const soundingKey = activeSong
-    ? transposeKey(activeSong.key, transposeSteps, accidentalPref)
-    : "";
-
   const transposed = useMemo(() => {
     if (!activeSong) {
       return { key: "", chords: {} as Record<string, string> };
@@ -177,34 +151,16 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
     }
     return transposeChordsMap(
       activeSong.chords,
-      effectiveTranspose,
-      activeSong.key,
-      accidentalPref
+      transposeSteps,
+      activeSong.key
     );
-  }, [activeSong, effectiveTranspose, accidentalPref, isAdmin, editChordsMode]);
+  }, [activeSong, transposeSteps, isAdmin, editChordsMode]);
 
   const displayKey = activeSong
     ? isAdmin && editChordsMode
       ? activeSong.key
       : transposed.key
     : "";
-
-  const availableKeys = useMemo(() => {
-    if (!activeSong?.key) return getAllKeysForMode(false);
-    return getAllKeysForMode(isMinorKey(activeSong.key));
-  }, [activeSong?.key]);
-
-  const selectedKeyOption = useMemo(() => {
-    if (!soundingKey) return "";
-    const exact = availableKeys.find((k) => k === soundingKey);
-    if (exact) return exact;
-    return (
-      availableKeys.find((k) => getSemitoneDiff(soundingKey, k) === 0) ||
-      availableKeys[0]
-    );
-  }, [soundingKey, availableKeys]);
-
-  const hasKeyOrCapoChange = transposeSteps !== 0 || capoFret > 0;
 
   const handleCopyLyrics = async () => {
     if (!activeSong) return;
@@ -213,7 +169,7 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
         activeSong.shortLabel
           ? `${activeSong.shortLabel} (${activeSong.title})`
           : activeSong.title
-      }${capoFret > 0 ? ` [Capo ${capoFret}]` : ""}`,
+      }`,
       activeSong.lyrics,
       transposed.chords,
       displayPrefs.showChords
@@ -438,11 +394,6 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
                       {activeSong.type && (
                         <span className="meta-pill">{activeSong.type}</span>
                       )}
-                      {capoFret > 0 && displayKey && (
-                        <span className="capo-shape-badge">
-                          Capo {capoFret} · Play {displayKey}
-                        </span>
-                      )}
                     </div>
                     <h1 className="paper-song-title">
                       {activeSong.shortLabel || activeSong.title}
@@ -462,28 +413,20 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
                   </div>
 
                   <div className="paper-meta-strip">
-                    <div className="transpose-box" aria-label="Key, transpose, and capo controls">
-                      <label className="transpose-select-wrap">
-                        <span className="transpose-tag">Key</span>
-                        <select
-                          aria-label="Select target key"
-                          className="transpose-select"
-                          value={selectedKeyOption}
-                          disabled={!activeSong.key}
-                          onChange={(e) => {
-                            const target = e.target.value;
-                            const diff = getSemitoneDiff(activeSong.key, target);
-                            onSetTransposeTemp(activeSong.id, diff);
-                          }}
-                        >
-                          {!activeSong.key && <option value="">—</option>}
-                          {availableKeys.map((k) => (
-                            <option key={k} value={k}>
-                              {k}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
+                    <div className="transpose-box" aria-label="Transpose key">
+                      <span className="transpose-label">
+                        Key: <strong>{displayKey || "—"}</strong>
+                        {transposeSteps !== 0 && activeSong.key && (
+                          <span className="transpose-offset">
+                            {" "}
+                            (
+                            {transposeSteps > 0
+                              ? `+${transposeSteps}`
+                              : transposeSteps}{" "}
+                            from {activeSong.key})
+                          </span>
+                        )}
+                      </span>
 
                       <div className="transpose-btns">
                         <button
@@ -491,75 +434,27 @@ export const CategorySongsView: React.FC<CategorySongsViewProps> = ({
                           className="btn btn-secondary btn-sm"
                           onClick={() => onTransposeTemp(activeSong.id, -1)}
                           title="Transpose down 1 semitone"
+                          aria-label="Transpose down"
                         >
-                          −1
+                          −
                         </button>
                         <button
                           type="button"
                           className="btn btn-secondary btn-sm"
                           onClick={() => onTransposeTemp(activeSong.id, 1)}
                           title="Transpose up 1 semitone"
+                          aria-label="Transpose up"
                         >
-                          +1
+                          +
                         </button>
                       </div>
 
-                      <label className="transpose-select-wrap">
-                        <span className="transpose-tag">Capo</span>
-                        <select
-                          aria-label="Select capo fret"
-                          className="transpose-select"
-                          value={capoFret}
-                          onChange={(e) =>
-                            onSetCapoFret(
-                              activeSong.id,
-                              Number.parseInt(e.target.value, 10) || 0
-                            )
-                          }
-                        >
-                          <option value={0}>Off</option>
-                          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((fret) => (
-                            <option key={fret} value={fret}>
-                              Fret {fret}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-
-                      <div
-                        className="spelling-toggle"
-                        role="group"
-                        aria-label="Chord accidental spelling"
-                      >
-                        {(
-                          [
-                            { id: "auto", label: "Auto" },
-                            { id: "sharp", label: "♯" },
-                            { id: "flat", label: "♭" },
-                          ] as const
-                        ).map((opt) => (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            className={`spelling-btn ${
-                              accidentalPref === opt.id ? "active" : ""
-                            }`}
-                            onClick={() =>
-                              onUpdateDisplayPrefs({ accidentalPref: opt.id })
-                            }
-                            title={`Spell accidentals as ${opt.id}`}
-                          >
-                            {opt.label}
-                          </button>
-                        ))}
-                      </div>
-
-                      {hasKeyOrCapoChange && (
+                      {transposeSteps !== 0 && (
                         <button
                           type="button"
                           className="btn btn-secondary btn-sm"
                           onClick={() => onResetTransposeTemp(activeSong.id)}
-                          title="Reset key and capo to original"
+                          title="Reset to original key"
                         >
                           <RotateCcw size={13} />
                         </button>
